@@ -178,9 +178,39 @@ trivel/    (applicationId com.nery.trivel)
 - 2026-12-08: Mapa del piloto, tab **Buses**: usa los mismos íconos 3D y niveles de zoom del mapa de core (`IconosBuses`, `calcularDisposicion`: puntos → burbujas → carritos con nombre, grupos con número), con los buses de Antigua de `busesEnMapaPrueba`. Tab Personas sin cambios.
 - 2026-12-09: se explicó (sin código) cómo enviar el GPS del piloto al backend: servicio en primer plano + FusedLocation cada 3–5 s + WebSocket + cola sin señal; backend guarda última posición y reparte a pasajeros. Estimado 2–3 semanas. Depende de decidir Ktor vs Spring.
 
+## 8. GPS en vivo, backend y Play Store (2026-12-09 / 10)
+
+### GPS del piloto → pasajeros (funcionando)
+```
+ Trivel Piloto ──▶ wss://trivelapi.nery.work/ws/piloto ──▶ trivel-bakend ──▶ /ws/pasajero ──▶ Trivel
+ GPS cada 3 s        (JSON con busId, linea, lat, lng,      guarda la última    reparte a todos     carrito en el mapa
+ (segundo plano)      rumbo, velocidad, hora)               de cada bus         (sin datos del piloto)
+```
+- GPS compartido en `core/.../core/gps/UbicacionGps.kt` (`UbicacionGps` con FusedLocation + `rememberMiUbicacion()` que pide el permiso).
+- Dirección del servidor: `core/.../core/red/ServidorTrivel.kt` → `BuildConfig.SERVIDOR_WS`. Con ▶ Run (debug) es `ws://10.0.2.2:8080`; en la versión de Play (release) sale de `servidor_trivel=wss://...` en `local.properties`. Si falta, el empaquetado se detiene a propósito.
+- **Piloto**: `servicio/ServicioUbicacion.kt` es un servicio en primer plano (tipo location) que sigue enviando con la pantalla bloqueada, con la notificación "Ruta en curso" y el botón "Terminar ruta". Envía con `inicio/EnvioUbicacion.kt` (OkHttp). Arranca al entrar al mapa y se detiene al salir (girar el celular no cuenta). No usa "ubicación todo el tiempo".
+- **Mapa del piloto**: botones circulares arriba, ‹ regresar (vuelve a ElegirBus) y ⏻ apagar (punto amarillo = compartiendo). ⏻ abre la ventana `mapa/ApagarUbicacion.kt` (referencia EcoRide, en negro y amarillo, con un solo botón "Apagar geolocalización"). Apagado, ⏻ queda gris y al tocarlo se enciende sin preguntar. El tab Buses todavía usa **buses de prueba** (`busesMapaPiloto`).
+- **Pasajeros** (`core/.../mapa/ui/MapaScreen.kt`): buses en vivo con `rememberBusesEnVivo()` (`BusesEnVivo.kt`). El punto azul, el círculo y la cámara usan el GPS real, y el botón "Mi ubicación" centra en el pasajero. Las líneas sin carrito propio (el piloto escribió otro nombre) salen con el carrito amarillo y su nombre (`lineaGenerica`, campo `LineaMapaPrueba.carpeta`).
+- El piloto elige su bus en ElegirBus; `MainActivity` pasa `nombreBus` al mapa, y ese nombre se convierte en la clave de la línea ("Dorita" → "dorita").
+
+### Backend `trivel-bakend` (Spring Boot 4.2, Java 21)
+- Carpeta `~/Documents/trivel-bakend`, repo https://github.com/nerydelacruz/Trivel-backend. Sigue la estructura del curso platzi-play: `domain/{dto,repository,service}`, `persistence/UbicacionMemoriaRepository` (en memoria por ahora), `web/controller/UbicacionController` (GET `/buses`), `web/websocket/{PilotosHandler,PasajerosHandler,WebSocketConfig}`.
+- Cuando el piloto se desconecta, el servidor manda `{"busId":…,"fuera":true}` y el bus desaparece.
+- Publicado en **Azure App Service** con GitHub Actions (el workflow se cambió de Maven a Gradle). Dominio **https://trivelapi.nery.work**, con WebSockets probados de punta a punta.
+
+### Play Store (beta)
+- Firma: `firma/trivel-upload.jks` + `firma/keystore.properties` (**fuera de git; guardar copia**). Play App Signing activado.
+- Paquetes: `com.nery.trivel` (Trivel) y `com.nery.trivel.piloto` (Trivel Piloto). No se pueden cambiar.
+- Versiones: Trivel **0.0.3 (3)**, Trivel Piloto **0.0.3 (3)**. En cada subida se sube `versionCode` (+1).
+- Empaquetar: `./gradlew :trivel:bundleRelease :trivel-pilot:bundleRelease` → `*/build/outputs/bundle/release/*.aab`. Gradle con 4 GB (con 2 GB daba OutOfMemory).
+- Prueba interna con la lista de correos "Testers Trivel". Las advertencias de "desofuscación" y "símbolos nativos" se pueden ignorar.
+- Para **producción** (aparecer en búsquedas), la cuenta personal necesita una **prueba cerrada con 12+ testers inscritos 14 días seguidos** (cuentan desde que se une el tester 12) y después solicitar el acceso.
+
 ### Pendientes / por decidir (2026-12-08)
 - **Apariciones de textos** del inicio del piloto, una por una al final del video (sección 4 de `diseno/bienvenida/ESPECIFICACION.md`): no hechas, ofrecidas.
-- **Backend:** puede ser una carpeta `backend/` dentro del proyecto. Claude recomienda **Ktor** (Kotlin, comparte modelos con las apps); la otra opción es Spring Boot aparte en IntelliJ. **El usuario no ha decidido.** La lógica del backend la hace el usuario; Claude solo haría la estructura con comentarios.
+- ~~Backend~~ → decidido: **Spring Boot** aparte (`trivel-bakend`), ver sección 8.
+- **Antes de testers / producción (2026-12-10):** agregar en Google Cloud el SHA-1 de *Integridad de la app* de cada app a la llave de Maps (si no, el mapa sale gris); política de privacidad; Seguridad de los datos; declaración de servicio en primer plano de ubicación (con video); ícono propio (hoy es el robot de Android); quitar el botón **"Omitir"** del registro.
+- **Siguiente técnico:** que el mapa del piloto muestre los buses reales; token del piloto (para que nadie mande posiciones falsas); filtrar por ruta; guardar historial en PostgreSQL; movimiento suave de los carritos.
 - **Peso de la app:** ~63 MB en debug, sobre todo por el código de Lucide y las librerías 3D. Se reduce activando la optimización (R8) en la versión para la tienda.
 - Mapa: Claude explicó que `core/` tiene las **piezas** del mapa; cada app arma su propia pantalla. Hoy `MapaScreen` completo está en core; cuando exista el mapa del piloto, la parte de pasajero se pasa a `trivel/`.
 
