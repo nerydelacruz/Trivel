@@ -80,7 +80,7 @@ class IconosBuses(private val context: Context) {
     // ---------- Nivel cerca: carrito + nombre en un solo bitmap ----------
     fun carrito(linea: LineaMapaPrueba, direccion: Int, posicion: PosicionEtiqueta): IconoMapa =
         cache.getOrPut("carrito/${linea.clave}/$direccion/$posicion") {
-            val bus = imagen("${linea.clave}/carrito/carrito_${dosCifras(direccion)}.webp")
+            val bus = imagen("${linea.carpeta}/carrito/carrito_${dosCifras(direccion)}.webp")
             // Ancla del carrito: (0.5, 0.574) = el suelo bajo el centro del bus.
             val sueloX = bus.width * 0.5f
             val sueloY = bus.height * 0.574f
@@ -115,13 +115,13 @@ class IconosBuses(private val context: Context) {
     fun burbuja(linea: LineaMapaPrueba, direccion: Int?): IconoMapa {
         val archivo = if (direccion == null) "burbuja_sin_rumbo" else "burbuja_${dosCifras(direccion)}"
         return cache.getOrPut("burbuja/${linea.clave}/$archivo") {
-            IconoMapa(BitmapDescriptorFactory.fromBitmap(imagen("${linea.clave}/burbuja/$archivo.webp")), Offset(0.5f, 0.5f))
+            IconoMapa(BitmapDescriptorFactory.fromBitmap(imagen("${linea.carpeta}/burbuja/$archivo.webp")), Offset(0.5f, 0.5f))
         }
     }
 
     // ---------- Nivel lejos: punto de color (bus solo) ----------
     fun punto(linea: LineaMapaPrueba): IconoMapa = cache.getOrPut("punto/${linea.clave}") {
-        IconoMapa(BitmapDescriptorFactory.fromBitmap(imagen("${linea.clave}/punto.webp")), Offset(0.5f, 0.5f))
+        IconoMapa(BitmapDescriptorFactory.fromBitmap(imagen("${linea.carpeta}/punto.webp")), Offset(0.5f, 0.5f))
     }
 
     // ---------- Grupo con número ----------

@@ -16,6 +16,7 @@ data class LineaMapaPrueba(
     val clave: String,
     val nombre: String,
     val color: Color,       // punto de la etiqueta
+    val carpeta: String = clave,   // de dónde salen las imágenes (assets/mapa/imagenes/<carpeta>/)
 )
 
 // Copiadas a mano de assets/mapa/lineas.json.

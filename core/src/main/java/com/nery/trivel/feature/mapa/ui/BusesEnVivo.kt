@@ -3,6 +3,7 @@ package com.nery.trivel.feature.mapa.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.ui.graphics.Color
 import com.google.android.gms.maps.model.LatLng
 import com.nery.trivel.core.red.ServidorTrivel
 import kotlinx.coroutines.channels.awaitClose
@@ -36,6 +37,20 @@ val lineasMapa = listOf(
 /** "dorita" → lineaDorita (la clave viaja por el servidor). */
 fun lineaPorClave(clave: String) = lineasMapa.firstOrNull { it.clave == clave }
 
+/**
+ * Línea que todavía no tiene carrito propio (el piloto escribió otro nombre):
+ * se dibuja con el carrito amarillo de Veloz Patzunera (color Trivel) y el nombre que escribió.
+ */
+private val lineasGenericas = HashMap<String, LineaMapaPrueba>()
+fun lineaGenerica(clave: String): LineaMapaPrueba = lineasGenericas.getOrPut(clave) {
+    LineaMapaPrueba(
+        clave = clave,
+        nombre = clave.replaceFirstChar { it.uppercase() },
+        color = Color(0xFFF2C641),
+        carpeta = lineaVelozPatzunera.clave,
+    )
+}
+
 /** "Dorita" → lineaDorita (el piloto elige su bus por nombre). */
 fun lineaPorNombre(nombre: String) = lineasMapa.firstOrNull { it.nombre.equals(nombre, ignoreCase = true) }
 
@@ -57,7 +72,8 @@ fun busesEnVivo(url: String = ServidorTrivel.WS_PASAJERO): Flow<List<BusEnMapaPr
                 if (j.optBoolean("fuera")) {
                     buses.remove(id)                                   // 👋 el piloto se fue
                 } else {
-                    val linea = lineaPorClave(j.optString("linea")) ?: return   // línea sin carrito: se ignora
+                    val clave = j.optString("linea").ifEmpty { "bus" }
+                    val linea = lineaPorClave(clave) ?: lineaGenerica(clave)   // sin carrito propio: carrito amarillo
                     buses[id] = BusEnMapaPrueba(
                         id = id,
                         linea = linea,

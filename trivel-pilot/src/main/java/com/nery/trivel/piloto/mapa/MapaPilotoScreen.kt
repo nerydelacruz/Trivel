@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -80,10 +81,15 @@ import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.nery.trivel.core.ui.theme.FuenteApp
 import com.nery.trivel.core.gps.rememberMiUbicacion
-import com.nery.trivel.piloto.inicio.EnvioUbicacion
+import com.nery.trivel.piloto.servicio.ServicioUbicacion
+import android.Manifest
+import android.app.Activity
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import com.nery.trivel.feature.mapa.ui.lineaPorNombre
 import androidx.compose.runtime.DisposableEffect
-import java.util.UUID
+import androidx.activity.compose.BackHandler
 
 // =====================================================================
 //  MAPA DEL PILOTO (negro y amarillo)
@@ -112,13 +118,29 @@ fun MapaPilotoScreen(
     nombreBus: String = "Dorita",           // bus que eligió el piloto (define el carrito que ven los pasajeros)
     tabInicial: TabMapa = TabMapa.Buses,
     onVerLista: (TabMapa) -> Unit = {}, // LÓGICA: abrir la lista de buses o de personas
+    onVolver: () -> Unit = {},          // botón ‹ : volver a elegir bus
 ) {
     var tab by rememberSaveable { mutableStateOf(tabInicial) }
+    var compartiendo by rememberSaveable { mutableStateOf(true) }   // ¿se envía la ubicación?
+    var mostrarApagar by remember { mutableStateOf(false) }
+
+    // Atrás con la ventana abierta: solo la cierra
+    BackHandler(enabled = mostrarApagar) { mostrarApagar = false }
 
     Box(Modifier.fillMaxSize().background(Negro)) {
         if (!LocalInspectionMode.current) {
-            MapaOscuro(tab, nombreBus)
+            MapaOscuro(tab, nombreBus, compartiendo)
         }
+
+        // (‹) regresar · (⏻) apagar / encender geolocalización
+        BarraSuperiorMapa(
+            compartiendo = compartiendo,
+            onVolver = onVolver,
+            onApagar = { if (compartiendo) mostrarApagar = true else compartiendo = true },
+            modifier = Modifier
+                .statusBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+        )
 
         TarjetaMapa(
             tab = tab,
@@ -129,6 +151,12 @@ fun MapaPilotoScreen(
                 .navigationBarsPadding()
                 .padding(16.dp),
         )
+
+        DialogoApagarUbicacion(
+            visible = mostrarApagar,
+            onApagar = { compartiendo = false; mostrarApagar = false },
+            onCerrar = { mostrarApagar = false },
+        )
     }
 }
 
@@ -137,7 +165,7 @@ fun MapaPilotoScreen(
 // ---------------------------------------------------------------------
 
 @Composable
-private fun MapaOscuro(tab: TabMapa, nombreBus: String) {
+private fun MapaOscuro(tab: TabMapa, nombreBus: String, compartiendo: Boolean) {
     val context = LocalContext.current
     val densidad = LocalDensity.current.density
     val alcance = rememberCoroutineScope()
@@ -169,14 +197,31 @@ private fun MapaOscuro(tab: TabMapa, nombreBus: String) {
         }
     }
 
-    // Enviar cada ubicación al servidor → los pasajeros ven este bus en su mapa
-    val envio = remember { EnvioUbicacion() }
-    val busId = remember { "bus-" + UUID.randomUUID().toString().take(8) }   // nuevo en cada ruta
+    // Enviar la ubicación al servidor en SEGUNDO PLANO (sigue con la pantalla bloqueada).
+    // Arranca cuando ya hay permiso de ubicación (llegó la primera lectura).
     val linea = remember(nombreBus) { lineaPorNombre(nombreBus)?.clave ?: nombreBus.lowercase() }
-    LaunchedEffect(miUbicacion) {
-        miUbicacion?.let { envio.enviar(busId, linea, it, rumbo) }
+    val hayGps = miUbicacion != null
+    LaunchedEffect(hayGps, linea, compartiendo) {
+        when {
+            !compartiendo -> ServicioUbicacion.detener(context)     // ⏻ apagado: el bus desaparece
+            hayGps -> ServicioUbicacion.iniciar(context, linea)
+        }
     }
-    DisposableEffect(Unit) { onDispose { envio.cerrar() } }   // al salir del mapa, el bus desaparece
+    // Android 13+: permiso para mostrar la notificación "Ruta en curso"
+    val pedirNotificaciones = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            pedirNotificaciones.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+    // Al salir del mapa (volver a elegir bus o cerrar la app), termina la ruta y el bus desaparece.
+    // Girar el celular NO cuenta: Android recrea la pantalla pero la ruta sigue.
+    DisposableEffect(Unit) {
+        onDispose {
+            val girando = (context as? Activity)?.isChangingConfigurations == true
+            if (!girando) ServicioUbicacion.detener(context)
+        }
+    }
     val estilo = remember { MapStyleOptions(ESTILO_MAPA_OSCURO) }
 
     // Igual que el mapa de core: según el zoom se ven puntos, burbujas o carritos 3D con nombre.

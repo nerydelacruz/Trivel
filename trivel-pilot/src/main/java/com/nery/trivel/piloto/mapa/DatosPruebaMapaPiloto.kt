@@ -58,6 +58,14 @@ object TextosMapaPiloto {
     const val botonBuses = "Ver buses"
     const val botonPersonas = "Ver personas"
     fun vanA(lugar: String) = "Van a $lugar"
+
+    // Botones de arriba y ventana para apagar la ubicación
+    const val regresar = "Regresar"
+    const val apagarUbicacion = "Apagar geolocalización"
+    const val encenderUbicacion = "Encender geolocalización"
+    const val tituloApagar = "¿Apagar la geolocalización?"
+    const val detalleApagar = "Los pasajeros dejarán de ver tu bus en el mapa hasta que la vuelvas a encender."
+    const val botonApagar = "Apagar geolocalización"
 }
 
 /** Estilo oscuro del mapa (negro y gris, como la referencia). */

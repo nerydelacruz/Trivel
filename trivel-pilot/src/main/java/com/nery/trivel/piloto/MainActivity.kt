@@ -50,7 +50,7 @@ class MainActivity : ComponentActivity() {
                     }
                     Pantalla.Mapa -> {
                         BackHandler { pantalla = Pantalla.ElegirBus }
-                        MapaPilotoScreen(nombreBus = nombreBus) // mapa del piloto: tabs Buses / Personas
+                        MapaPilotoScreen(nombreBus = nombreBus, onVolver = { pantalla = Pantalla.ElegirBus }) // mapa del piloto: tabs Buses / Personas
                     }
                 }
             }
