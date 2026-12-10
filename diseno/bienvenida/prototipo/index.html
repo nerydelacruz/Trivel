@@ -1,0 +1,359 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bienvenida animada</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday product mock-up: a welcome screen to review and polish
+   IDEA a car-launch studio reveal, but for a chicken bus waking up
+   PICTURE the phone itself, the bus lighting up inside it
+   COLOUR charcoal studio, cream bus with the eight line colours, yellow call to action
+   TYPE Poppins for the app (like the reference), same face for the review notes
+   LAYOUT phone on the left, steps and controls beside it; stacked on a phone */
+:root{color-scheme:dark;--bg:#0E0F12;--ink:#F2F3F5;--mute:#9AA0AA;--line:#24272D;--y:#F2C641}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink);margin:0}
+body{font:15px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+.wrap{display:flex;flex-wrap:wrap;gap:32px 48px;justify-content:center;align-items:flex-start;padding-block:28px 40px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.phone{--w:min(390px,calc(100vw - 32px),calc((100svh - 40px) * 0.462));position:relative;width:var(--w);aspect-ratio:390/844;border-radius:calc(var(--w)*.14);background:#000;box-shadow:0 0 0 calc(var(--w)*.026) #1B1D21,0 0 0 calc(var(--w)*.03) #3A3E45,0 30px 80px rgba(0,0,0,.6);overflow:hidden;flex-shrink:0;container-type:inline-size}
+.phone canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,9,12,.75) 0%,rgba(8,9,12,0) 24%,rgba(8,9,12,0) 52%,rgba(8,9,12,.78) 66%,rgba(8,9,12,.95) 100%)}
+.phone[data-mode=claro] .shade{background:linear-gradient(180deg,rgba(255,247,222,.8) 0%,rgba(255,247,222,0) 24%,rgba(255,247,222,0) 52%,rgba(255,247,222,.82) 66%,rgba(255,247,222,.96) 100%)}
+.phone[data-mode=claro] .ui{color:#1B1D22}
+.phone[data-mode=claro] .status svg{fill:#1B1D22}
+.phone[data-mode=claro] .status svg rect[stroke]{stroke:#1B1D22}
+.phone[data-mode=claro] .head p{color:rgba(27,29,34,.72)}
+.phone[data-mode=claro] .feat span{color:rgba(27,29,34,.62)}
+.phone[data-mode=claro] .ico{background:rgba(27,29,34,.07);box-shadow:inset 0 0 0 1px rgba(27,29,34,.08)}
+.phone[data-mode=claro] .ico svg[stroke="#fff"]{stroke:#1B1D22}
+.phone[data-mode=claro] .ico svg[stroke="#F2C641"]{stroke:#C99200}
+.phone[data-mode=claro] .cta{background:#1B1D22;color:#FFFFFF}
+.phone[data-mode=claro] .chev i{border-color:#F2C641}
+.phone[data-mode=claro] .sign{color:rgba(27,29,34,.62)}
+.phone[data-mode=claro] .sign b{color:#1B1D22}
+.phone[data-mode=claro] .island{background:#000}
+.ui{position:absolute;inset:0;pointer-events:none;color:#fff;font-family:Poppins,sans-serif}
+.ui>*{position:absolute}
+.island{left:50%;top:2.6cqw;width:30cqw;height:8.4cqw;border-radius:5cqw;background:#000;transform:translateX(-50%)}
+.status{left:9cqw;right:8cqw;top:4.2cqw;display:flex;justify-content:space-between;font-weight:600;font-size:4.1cqw}
+.status svg{height:3.4cqw}
+.head{left:8cqw;top:20cqw;right:8cqw}
+.head h1{margin:0;font-size:11.2cqw;line-height:1.02;font-weight:800;letter-spacing:-.02em}
+.head p{margin:2.6cqw 0 0;font-size:4.1cqw;line-height:1.45;color:rgba(255,255,255,.78)}
+.dots{display:flex;gap:1.4cqw;margin-top:3.4cqw}
+.dots i{width:2.4cqw;height:2.4cqw;border-radius:50%}
+.feats{left:8cqw;right:8cqw;top:131cqw;display:flex;flex-direction:column;gap:3.6cqw}
+.feat{display:flex;align-items:center;gap:3.6cqw}
+.feat b{display:block;font-size:4.2cqw;font-weight:600}
+.feat span{display:block;font-size:3.3cqw;color:rgba(255,255,255,.6)}
+.ico{width:11cqw;height:11cqw;border-radius:50%;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ico svg{width:5cqw;height:5cqw}
+.cta{left:8cqw;right:8cqw;bottom:16cqw;height:15cqw;border-radius:8cqw;background:var(--y);color:#17181B;display:flex;align-items:center;justify-content:center;gap:3cqw;font-size:4.8cqw;font-weight:700;box-shadow:0 0 0 0 rgba(242,198,65,.5)}
+.chev{display:flex}
+.chev i{width:2.2cqw;height:2.2cqw;border-right:.7cqw solid #17181B;border-top:.7cqw solid #17181B;transform:rotate(45deg);margin-left:-.4cqw;opacity:.25;animation:ch 1.2s infinite}
+.chev i:nth-child(2){animation-delay:.15s}.chev i:nth-child(3){animation-delay:.3s}
+@keyframes ch{0%,100%{opacity:.25}40%{opacity:1}}
+.sign{left:0;right:0;bottom:7cqw;text-align:center;font-size:3.6cqw;color:rgba(255,255,255,.6)}
+.sign b{color:var(--y);font-weight:700}
+.fade{opacity:0;transform:translateY(2.5cqw);transition:none}
+.panel{flex:1 1 320px;max-width:460px;display:flex;flex-direction:column;gap:18px;padding-top:8px}
+.panel h2{margin:0;font-size:clamp(28px,4vw,38px);line-height:1.05;letter-spacing:-.02em;font-weight:800}
+.panel p{margin:0;color:var(--mute)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}
+.ctl button{font:600 14px Poppins,sans-serif;height:44px;padding:0 18px;border-radius:22px;border:0;background:#22252B;color:var(--ink);cursor:pointer}
+.ctl button.main{background:var(--y);color:#17181B}
+.ctl button[aria-pressed=true]{background:var(--ink);color:#111}
+.ctl button:focus-visible,input:focus-visible{outline:3px solid #6FA8FF;outline-offset:2px}
+.light{display:flex;flex-direction:column;gap:6px}
+.light label{display:flex;justify-content:space-between;font-weight:600}
+.light output{color:var(--mute);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--y);height:28px}
+ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--line)}
+li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--line);transition:background .2s}
+li .t{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px;padding-top:2px;white-space:nowrap}
+li b{font-weight:600}
+li span{grid-column:2;color:var(--mute);font-size:14px}
+li.on b{color:var(--y)}
+li.on .t{color:var(--y)}
+.small{font-size:13px;color:var(--mute)}
+body.render .wrap{padding:0;display:block}
+body.render .panel,body.render .ui,body.render .shade{display:none}
+body.render .phone{border-radius:0;box-shadow:none}
+</style>
+
+<div class="wrap">
+  <div class="phone" id="phone" data-mode="claro">
+    <canvas id="c"></canvas>
+    <div class="shade"></div>
+    <div class="ui">
+      <div class="island"></div>
+      <div class="status"><span>9:41</span><svg viewBox="0 0 64 14" fill="#fff" aria-hidden="true"><rect x="0" y="9" width="3.5" height="5" rx="1"/><rect x="5" y="6" width="3.5" height="8" rx="1"/><rect x="10" y="3" width="3.5" height="11" rx="1"/><rect x="15" y="0" width="3.5" height="14" rx="1"/><path d="M31 3.5c3 0 5.6 1.1 7.6 3l-1.6 1.7A8.5 8.5 0 0 0 31 6a8.5 8.5 0 0 0-6 2.2l-1.6-1.7a11 11 0 0 1 7.6-3Zm0 4.4c1.7 0 3.3.6 4.5 1.7L31 14l-4.5-4.4a6.5 6.5 0 0 1 4.5-1.7Z"/><rect x="44" y="1.5" width="17" height="11" rx="3" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="45.8" y="3.3" width="13.4" height="7.4" rx="1.6"/><rect x="62" y="5" width="1.6" height="4" rx=".8" fill-opacity=".5"/></svg></div>
+      <div class="head fade" id="u1">
+        <h1>Tu camioneta,<br>a tiempo.</h1>
+        <p>Buses en vivo, rutas<br>y llegadas al minuto.</p>
+        <div class="dots" id="dots"></div>
+      </div>
+      <div class="feats">
+        <div class="feat fade" id="u2"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="11" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/></svg></span><div><b>En vivo</b><span>Mira por dónde viene tu bus.</span></div></div>
+        <div class="feat fade" id="u3"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#F2C641" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></span><div><b>Llegadas al minuto</b><span>Sal de casa justo a tiempo.</span></div></div>
+        <div class="feat fade" id="u4"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2Z"/><path d="M9 4v14M15 6v14"/></svg></span><div><b>Todas las rutas</b><span>Las 8 líneas en un solo mapa.</span></div></div>
+      </div>
+      <div class="cta fade" id="u5">Comenzar <span class="chev"><i></i><i></i><i></i></span></div>
+      <div class="sign fade" id="u6">¿Ya tienes cuenta? <b>Inicia sesión</b></div>
+    </div>
+  </div>
+
+  <section class="panel">
+    <h2>El bus despierta</h2>
+    <p>La pantalla de bienvenida con el encendido de unos 3 segundos, como la presentación de un carro en un estudio.</p>
+    <div class="ctl">
+      <button class="main" id="replay">Repetir</button>
+      <button id="slow" aria-pressed="false">Cámara lenta</button>
+    </div>
+    <div class="ctl" role="group" aria-label="Tono de la pantalla">
+      <button class="mode" data-m="claro" aria-pressed="true">Claro</button>
+      <button class="mode" data-m="oscuro" aria-pressed="false">Oscuro</button>
+    </div>
+    <div class="light">
+      <label for="studio">Luz del estudio <output id="sv">Media</output></label>
+      <input type="range" id="studio" min="0.4" max="1.8" step="0.05" value="1">
+    </div>
+    <ol id="steps"></ol>
+    <p class="small">El bus es nuevo: amarillo de un solo color con detalles en negro. Los textos de la pantalla son de ejemplo.</p>
+  </section>
+</div>
+
+<script src="toybus2.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const PAL = ['#D21F1B', '#EE8A2C', '#F2C641', '#16702E', '#00535A', '#1E6274', '#1D4384', '#23403F'];
+const GLOW = ['#FF2E88', '#20D3DC', '#FFD23F', '#FF8A2E', '#8BE04A', '#3F7BFF', '#A15CFF', '#FF3B30'];
+document.getElementById('dots').innerHTML = ['#F2C641', '#D21F1B', '#00535A', '#EE8A2C', '#1E6274', '#23403F', '#1D4384', '#16702E'].map(c => `<i style="background:${c}"></i>`).join('');
+
+const STEPS = [
+  [0, 0.35, 'Estudio en penumbra', 'Solo se adivina la silueta por una línea de luz en el contorno.'],
+  [0.35, 0.8, 'Se encienden los faros', 'Un parpadeo, como al arrancar, y se quedan fijos con su destello en el piso.'],
+  [0.85, 1.4, 'Las lucecitas de colores', 'Se prenden una tras otra en la visera, de un lado al otro.'],
+  [1.4, 2.2, 'Barrido de luz', 'Una franja de luz pasa de atrás hacia adelante y revela la pintura.'],
+  [2.0, 2.7, 'Luces de color a los lados', 'Contorno turquesa y naranja, reflejado en el piso.'],
+  [2.6, 3.5, 'Ya vivo', 'Motor en marcha, la cámara se acerca y aparecen los textos y el botón.']
+];
+const stepsEl = document.getElementById('steps');
+stepsEl.innerHTML = STEPS.map((s, i) => `<li id="st${i}"><span class="t">${s[0].toFixed(1)}–${s[1].toFixed(1)} s</span><b>${i + 1}. ${s[2]}</b><span>${s[3]}</span></li>`).join('');
+
+// ---------- el bus: mosaico de colores como las calles pintadas de Atitlán ----------
+const VIVOS = ['#C8102E', '#E4002B', '#8E0C1F', '#0F7A3D', '#1FA052', '#0A5A2D', '#3EB6E8', '#7FD3F7', '#1E8BC3'];
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const pick = (avoid) => { let c; do { c = VIVOS[Math.floor(rnd() * VIVOS.length)]; } while (avoid.includes(c)); return c; };
+function mosaico(x0, x1, y0, y1, cw, ch) {
+  const out = [];
+  for (let y = y0, r = 0; y < y1 - 1e-3; y += ch, r++) for (let x = x0, c = 0; x < x1 - 1e-3; x += cw, c++) {
+    const a = pick([]), b = pick([a]), X = x + cw, Y = y + ch;
+    out.push({ t: 'poly', c: a, p: [[x, y], [X, y], [X, Y], [x, Y]] });
+    out.push({ t: 'poly', c: b, p: (r + c) % 2 ? [[x, y], [X, y], [x, Y]] : [[x, y], [X, y], [X, Y]] });
+    if ((r + c) % 3 === 0) { const mx = x + cw / 2, my = y + ch / 2, d = pick([a, b]), e = pick([a, b, d]);
+      out.push({ t: 'poly', c: d, p: [[mx, my - ch * 0.36], [mx + cw * 0.36, my], [mx, my + ch * 0.36], [mx - cw * 0.36, my]] });
+      out.push({ t: 'poly', c: e, p: [[mx, my - ch * 0.14], [mx + cw * 0.14, my], [mx, my + ch * 0.14], [mx - cw * 0.14, my]] }); }
+  }
+  return out;
+}
+function tejido(x0, x1, yb) {
+  const out = [];
+  [['#0F7A3D', 0], ['#3EB6E8', 0.035], ['#C8102E', 0.07], ['#3EB6E8', 0.17], ['#0F7A3D', 0.205]].forEach(([c, dy]) => out.push({ t: 'poly', c, p: [[x0, yb + dy], [x1, yb + dy], [x1, yb + dy + 0.035], [x0, yb + dy + 0.035]] }));
+  out.push({ t: 'poly', c: '#FFFFFF', p: [[x0, yb + 0.105], [x1, yb + 0.105], [x1, yb + 0.17], [x0, yb + 0.17]] });
+  for (let x = x0, i = 0; x < x1; x += 0.0325, i++) for (let r = 0; r < 2; r++) if ((i + r) % 2) { const y = yb + 0.105 + r * 0.0325; out.push({ t: 'poly', c: '#15171B', p: [[x, y], [x + 0.0325, y], [x + 0.0325, y + 0.0325], [x, y + 0.0325]] }); }
+  return out;
+}
+const COLS = ['#E6007E', '#00B2A9', '#FFD100', '#FF6B1A', '#7AC943', '#1F4FD8', '#7B2CBF', '#E4002B', '#3EC1F0', '#FF6FB5'];
+// rombos hechos de cuadritos, como los tejidos y las banquetas pintadas
+function rombos(x0, x1, y0, rows, px, period, offset) {
+  const out = [], cy = (rows - 1) / 2, cx = (period - 1) / 2, R = Math.min(cx, cy) + 0.01;
+  for (let j = 0; j < rows; j++) for (let i = 0, x = x0; x < x1 - 1e-3; i++, x += px) {
+    const k = Math.floor(i / period), dx = Math.abs((i % period) - cx), dy = Math.abs(j - cy), d = dx + dy;
+    if (d > R) continue;
+    const c = COLS[(Math.round(d) + k * 3 + offset) % COLS.length], y = y0 + j * px;
+    out.push({ t: 'poly', c, p: [[x, y], [x + px, y], [x + px, y + px], [x, y + px]] });
+  }
+  return out;
+}
+function filaCuadritos(x0, x1, y, px, offset) { const out = []; for (let i = 0, x = x0; x < x1 - 1e-3; i++, x += px * 2) out.push({ t: 'poly', c: COLS[(i + offset) % COLS.length], p: [[x, y], [x + px, y], [x + px, y + px], [x, y + px]] }); return out; }
+const TEJ2 = [];
+[['#1F4FD8', 0], ['#E6007E', 0.035], ['#FFD100', 0.07], ['#E4002B', 0.17], ['#00B2A9', 0.205]].forEach(([c, dy]) => TEJ2.push({ t: 'poly', c, p: [[-2.95, 0.74 + dy], [0.62, 0.74 + dy], [0.62, 0.775 + dy], [-2.95, 0.775 + dy]] }));
+TEJ2.push({ t: 'poly', c: '#FFFFFF', p: [[-2.95, 0.845], [0.62, 0.845], [0.62, 0.91], [-2.95, 0.91]] });
+for (let x = -2.95, i = 0; x < 0.62; x += 0.0325, i++) for (let r = 0; r < 2; r++) if ((i + r) % 2) { const y = 0.845 + r * 0.0325; TEJ2.push({ t: 'poly', c: '#15171B', p: [[x, y], [x + 0.0325, y], [x + 0.0325, y + 0.0325], [x, y + 0.0325]] }); }
+const SIDE = TEJ2.concat(filaCuadritos(-2.95, 0.62, 1.0, 0.05, 0), rombos(-2.95, 0.62, 1.09, 9, 0.052, 9, 0), filaCuadritos(-2.9, 0.62, 1.58, 0.05, 4));
+const FRENTE = rombos(0.95, 3.0, 1.08, 9, 0.052, 9, 5).concat(filaCuadritos(0.95, 3.0, 0.98, 0.05, 2), filaCuadritos(0.95, 3.0, 1.57, 0.05, 6));
+const ROOF = []; for (let i = 0; i < 30; i++) { const x = 0.8 - i * 0.115, c = COLS[i % COLS.length]; ROOF.push({ t: 'poly', c, p: [[x, 0.11], [x + 0.08, 0.11], [x + 0.08, 0.19], [x, 0.19]] }); }
+// una sola franja de cuadritos de colores: la firma de tejido
+const FIRMA = []; for (let i = 0, x = -2.95; x < 0.62; i++, x += 0.06) FIRMA.push({ t: 'poly', c: COLS[i % COLS.length], p: [[x, 1.0], [x + 0.06, 1.0], [x + 0.06, 1.06], [x, 1.06]] });
+const FIRMA_F = []; for (let i = 0, x = 0.95; x < 3.0; i++, x += 0.06) FIRMA_F.push({ t: 'poly', c: COLS[(i + 3) % COLS.length], p: [[x, 1.0], [x + 0.06, 1.0], [x + 0.06, 1.06], [x, 1.06]] });
+TOY_PRESETS.insignia = {
+  nombre: 'Insignia', principal: 0xF2C230, secundario: 0xF2C230, techo: 0xF2C230, acento: 0x1B1D22, falda: 'oscuro',
+  metalico: ['principal', 'secundario', 'techo'], metal: { metalness: 0.15, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.08 },
+  capuchon: 'acento', franja: 'oscuro', franjaTecho: 'acento', cofre: 'principal', guardafango: 'principal', ceja: 'acento',
+  parrilla: 'rejilla', faro: 'redondo', defensa: { mat: 'oscuro' }, faldon: null, rack: 'oscuro', rin: 0x2C2F35, emblema: 'cromo', foquitos: true,
+  letrero: { texto: ' ', relleno: '#1B1D22', ancho: 2.5 },
+  rotulo: { centro: ' ', fondo: '#1B1D22' }, placa: 'GT 2026'
+};
+
+const canvas = document.getElementById('c'), phone = document.getElementById('phone');
+const Q = new URLSearchParams(location.search), RENDER = Q.get('render');
+if (RENDER) { document.body.classList.add('render'); phone.dataset.mode = RENDER; const W = +(Q.get('w') || 1080); phone.style.setProperty('--w', W + 'px'); phone.style.width = W + 'px'; }
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(RENDER ? 1 : Math.min(2, devicePixelRatio));
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const MODES = {
+  oscuro: { a: new THREE.Color('#07080A'), b: new THREE.Color('#1E2128'), k: 0.55, amb: [0.03, 0.26], env: [0.02, 0.5], back: ['rgba(70,80,98,1)', 'rgba(40,46,58,.55)', 'rgba(20,22,28,0)'], bloom: 0.4, key: 1.5 },
+  claro: { a: new THREE.Color('#5E5848'), b: new THREE.Color('#FFF3CC'), k: 1.0, amb: [0.12, 1.0], env: [0.1, 0.9], back: ['rgba(255,255,255,1)', 'rgba(255,248,222,.7)', 'rgba(255,243,204,0)'], bloom: 0.25, key: 2.0 }
+};
+let MODE = MODES[(new URLSearchParams(location.search)).get('render') || 'claro'];
+const bgDark = MODE.a;
+scene.background = bgDark.clone();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0;
+const camera = new THREE.PerspectiveCamera(34, 390 / 844, 0.1, 120);
+
+const bus = buildToyBus(THREE, { preset: 'insignia' });
+bus.rotation.y = Math.PI / 2; scene.add(bus); bus.updateMatrixWorld(true);
+const body = bus.getObjectByName('Carroceria');
+const faros = [], foq = [];
+const mats = new Map();
+bus.traverse(o => {
+  if (!o.isMesh) return;
+  const n = o.material && o.material.name;
+  if (n === 'Faro') faros.push(o);
+  if (n === 'Foquitos') foq.push(o);
+  if (n === 'Sombra' || /sombra/i.test(o.name)) o.renderOrder = 1;
+});
+const faroMat = faros[0] && faros[0].material; if (faroMat) faroMat.emissive.set('#FFF3D6');
+// lucecitas de la visera: una de cada color
+foq.sort((a, b) => a.position.z - b.position.z).forEach((m, i) => { m.material = new THREE.MeshStandardMaterial({ color: GLOW[i % GLOW.length], emissive: GLOW[i % GLOW.length], emissiveIntensity: 0, roughness: 0.3 }); m.userData.t = 0.85 + i * 0.022; });
+// lucecitas a lo largo del techo, de adelante hacia atrás
+const sphere = new THREE.SphereGeometry(0.034, 10, 8);
+const roofLights = [];
+for (const z of []) for (let i = 0, x = 1.18; x > -2.95; x -= 0.26, i++) {
+  const c = GLOW[(i + (z > 0 ? 3 : 0)) % GLOW.length];
+  const m = new THREE.Mesh(sphere, new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0, roughness: 0.3 }));
+  m.position.set(x, 2.66, z); m.userData.t = 1.25 + i * 0.03; body.add(m); roofLights.push(m);
+}
+const allChase = foq.concat(roofLights);
+
+// piso con reflejo, que se funde con el fondo
+const reflector = new Reflector(new THREE.CircleGeometry(30, 64), { textureWidth: 1024, textureHeight: 1024, color: 0x777777 });
+reflector.rotation.x = -Math.PI / 2; reflector.position.y = -0.001; scene.add(reflector);
+const fadeTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); const gr = g.createRadialGradient(256, 256, 30, 256, 256, 256); gr.addColorStop(0, 'rgba(255,255,255,0.0)'); gr.addColorStop(0.55, 'rgba(255,255,255,0.75)'); gr.addColorStop(1, 'rgba(255,255,255,1)'); g.fillStyle = gr; g.fillRect(0, 0, 512, 512); const t = new THREE.CanvasTexture(c); return t; })();
+const floorMat = new THREE.MeshBasicMaterial({ color: bgDark.clone(), transparent: true, opacity: 0.86, alphaMap: fadeTex, depthWrite: false });
+const floor = new THREE.Mesh(new THREE.CircleGeometry(30, 64), floorMat); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.002; floor.renderOrder = 0; scene.add(floor);
+const floorTint = new THREE.Mesh(new THREE.CircleGeometry(30, 64), new THREE.MeshBasicMaterial({ color: bgDark.clone(), transparent: true, opacity: 0.55, depthWrite: false }));
+floorTint.rotation.x = -Math.PI / 2; floorTint.position.y = 0.001; scene.add(floorTint);
+
+// fondo de estudio: un resplandor suave detrás del bus
+const makeBack = (cs) => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); const gr = g.createRadialGradient(256, 330, 10, 256, 330, 300); gr.addColorStop(0, cs[0]); gr.addColorStop(0.5, cs[1]); gr.addColorStop(1, cs[2]); g.fillStyle = gr; g.fillRect(0, 0, 512, 512); g.globalCompositeOperation = 'destination-in'; const lg = g.createLinearGradient(0, 0, 0, 512); lg.addColorStop(0, 'rgba(0,0,0,1)'); lg.addColorStop(0.62, 'rgba(0,0,0,1)'); lg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = lg; g.fillRect(0, 0, 512, 512); return new THREE.CanvasTexture(c); };
+for (const m of Object.values(MODES)) m.tex = makeBack(m.back);
+const backTex = MODE.tex;
+const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(46, 30), new THREE.MeshBasicMaterial({ map: backTex, transparent: true, opacity: 0, depthWrite: false, fog: false }));
+scene.add(backdrop);
+// manchas de luz de color en el piso
+const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); })();
+const pool = (color, x, z, sx, sz) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color, map: glowTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.01, z); m.scale.set(sx, sz, 1); scene.add(m); return m; };
+const poolTeal = pool('#18C6D1', -1.2, 2.6, 10, 5), poolOrange = pool('#FF7A2F', -3.5, -0.6, 8, 5), poolHead = pool('#FFF1CF', 6.2, 0, 7, 4);
+
+// luces
+const amb = new THREE.AmbientLight(0xffffff, 0); scene.add(amb);
+const rim = new THREE.DirectionalLight(0xBFD6FF, 0); rim.position.set(-6, 5, 8); scene.add(rim);
+const key = new THREE.DirectionalLight(0xFFF4E6, 0); key.position.set(9, 9, -6); scene.add(key);
+const sweep = new THREE.SpotLight(0xffffff, 0, 14, 0.42, 0.9, 1.2); sweep.position.set(-4, 7, 0); scene.add(sweep, sweep.target);
+const rimTeal = new THREE.SpotLight('#18C6D1', 0, 30, 0.5, 0.8, 1); rimTeal.position.set(-3, 2.6, 8); rimTeal.target.position.set(0.5, 1.4, 0); scene.add(rimTeal, rimTeal.target);
+const rimOrange = new THREE.SpotLight('#FF7A2F', 0, 30, 0.5, 0.8, 1); rimOrange.position.set(-8, 2.6, -1.5); rimOrange.target.position.set(0.5, 1.4, 0); scene.add(rimOrange, rimOrange.target);
+const heads = [];
+faros.forEach(f => { f.updateWorldMatrix(true, false); const p = new THREE.Vector3(); f.getWorldPosition(p); const s = new THREE.SpotLight(0xFFF1D6, 0, 16, 0.38, 0.6, 1.4); s.position.copy(p); s.target.position.set(p.x + 8, 0, p.z * 1.4); scene.add(s, s.target); heads.push({ p, s }); });
+// destellos de los faros
+const flareTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); let gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.12, 'rgba(255,246,225,.9)'); gr.addColorStop(0.4, 'rgba(255,220,160,.18)'); gr.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); g.globalCompositeOperation = 'lighter'; gr = g.createLinearGradient(0, 128, 256, 128); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,250,235,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 124, 256, 8); return new THREE.CanvasTexture(c); })();
+const flares = heads.map(h => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: flareTex, color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false })); sp.position.copy(h.p).add(new THREE.Vector3(0.12, 0, 0)); scene.add(sp); return sp; });
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), MODE.bloom, 0.4, 2.2); composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+// cámara: 3/4 de frente, el bus cortado a la derecha
+const camDir = new THREE.Vector3(0.72, 0.06, -0.69).normalize();
+backdrop.position.set(0.4 - camDir.x * 16, 11, 0.4 - camDir.z * 16); backdrop.lookAt(backdrop.position.x + camDir.x, 11, backdrop.position.z + camDir.z);
+const camA = { look: new THREE.Vector3(1.4, 0.95, 0.4) }; camA.pos = camA.look.clone().addScaledVector(camDir, 19.5);
+const camB = { look: new THREE.Vector3(1.6, 1.1, 0.4) }; camB.pos = camB.look.clone().addScaledVector(camDir, 17.2);
+
+function size() { const r = phone.getBoundingClientRect(); const w = Math.round(r.width), h = Math.round(r.height); if (!w) return; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+const ro = new ResizeObserver(size); ro.observe(phone); size();
+
+const ss = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
+const ease = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+function headOn(t) { if (t < 0.35) return 0; if (t < 0.41) return 1; if (t < 0.48) return 0.08; if (t < 0.53) return 0.9; if (t < 0.6) return 0.15; return Math.min(1, 0.85 + (t - 0.6) * 0.5); }
+const shade = document.querySelector('.shade');
+const uiEls = [['u1', 2.55], ['u2', 2.8], ['u3', 2.92], ['u4', 3.04], ['u5', 3.2], ['u6', 3.32]].map(([id, t]) => [document.getElementById(id), t]);
+let studio = 1, speed = 1, t0 = performance.now(), last = -1;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function frame(now) {
+  let t = (now - t0) / 1000 * speed; if (reduce) t = 6; if (window.__t != null) t = window.__t;
+  const S = studio;
+  // 1 · penumbra con contorno
+  rim.intensity = 0.15 + 0.9 * ss(0, 0.35, t);
+  // 2 · faros
+  const h = headOn(t);
+  if (faroMat) faroMat.emissiveIntensity = 0.2 + h * 2.2;
+  heads.forEach(o => o.s.intensity = h * 9);
+  flares.forEach((f, i) => { const fl = h * 0.35 * (0.92 + 0.08 * Math.sin(now / 90 + i)); f.material.opacity = fl; const sc = 0.7 + 0.25 * h; f.scale.set(sc * 1.6, sc, 1); });
+  poolHead.material.opacity = h * 0.06;
+  // 3 · lucecitas en cadena (y un repaso cada 5 s)
+  const rep = t > 4 ? ((t - 4) % 5) : -1;
+  allChase.forEach(m => { const on = ss(m.userData.t, m.userData.t + 0.08, t); const wave = rep >= 0 ? Math.max(0, 1 - Math.abs(rep - (m.userData.t - 0.85)) * 6) : 0; m.material.emissiveIntensity = on * (1.1 + 1.2 * wave); });
+  // 4 · barrido de luz de atrás hacia adelante
+  const sw = ss(1.4, 2.2, t); sweep.position.set(-5 + sw * 9.5, 6.5, -0.6); sweep.target.position.set(-4.4 + sw * 9.5, 1.2, 0);
+  sweep.intensity = 55 * Math.sin(Math.PI * Math.min(1, Math.max(0, (t - 1.4) / 0.8)));
+  scene.environmentIntensity = (MODE.env[0] + (MODE.env[1] - MODE.env[0]) * ss(1.5, 2.4, t)) * Math.min(1.3, S);
+  key.intensity = MODE.key * ss(1.7, 2.6, t) * S;
+  // 5 · contornos de color
+  const cr = ss(2.0, 2.7, t);
+  rimTeal.intensity = cr * 18; rimOrange.intensity = cr * 14;
+  poolTeal.material.opacity = cr * 0.26; poolOrange.material.opacity = cr * 0.16;
+  // 6 · ya vivo: luz general, motor en marcha, cámara
+  const live = ss(2.4, 3.3, t);
+  amb.intensity = (MODE.amb[0] + (MODE.amb[1] - MODE.amb[0]) * live) * S;
+  const bg = MODE.a.clone().lerp(MODE.b, Math.min(1, live * MODE.k * S));
+  scene.background.copy(bg); floorMat.color.copy(bg); floorTint.material.color.copy(bg);
+  backdrop.material.opacity = (0.12 * ss(0, 0.4, t) + 0.88 * live) * Math.min(1.2, S);
+  body.position.y = body.userData.y0 + (t > 0.6 ? Math.sin(now / 38) * 0.006 * (0.4 + 0.6 * live) : 0);
+  const k = ease(t / 3.4), drift = t > 3.4 ? Math.sin((t - 3.4) * 0.35) * 0.35 : 0;
+  camera.position.lerpVectors(camA.pos, camB.pos, k); camera.position.z += drift;
+  const look = camA.look.clone().lerp(camB.look, k); camera.lookAt(look);
+  shade.style.opacity = ss(2.2, 3.0, t);
+  uiEls.forEach(([el, ts]) => { const a = ss(ts, ts + 0.45, t); el.style.opacity = a; el.style.transform = `translateY(${(1 - a) * 2.5}cqw)`; });
+  const cur = STEPS.reduce((acc, s, i) => (t >= s[0] && t < s[1] + 0.1 ? i : acc), -1);
+  if (cur !== last) { stepsEl.querySelectorAll('li').forEach((li, i) => li.classList.toggle('on', i === cur)); last = cur; }
+  composer.render();
+  requestAnimationFrame(frame);
+}
+body.userData.y0 = body.position.y;
+requestAnimationFrame(frame);
+window.__dbg = { camA, camB, THREE };
+window.__box = () => { const b = new THREE.Box3().setFromObject(bus); return [b.min.toArray(), b.max.toArray(), bus.scale.toArray()]; };
+window.__fondo = (on) => { bus.visible = !on; flares.forEach(f => f.visible = !on); heads.forEach(o => o.s.visible = !on); poolHead.visible = !on; };
+window.__seek = s => { t0 = performance.now() - s * 1000 / speed; };
+
+document.getElementById('replay').onclick = () => { t0 = performance.now(); };
+document.querySelectorAll('.mode').forEach(b => b.onclick = () => { MODE = MODES[b.dataset.m]; phone.dataset.mode = b.dataset.m; backdrop.material.map = MODE.tex; backdrop.material.needsUpdate = true; bloom.strength = MODE.bloom; document.querySelectorAll('.mode').forEach(x => x.setAttribute('aria-pressed', String(x === b))); t0 = performance.now(); });
+const slow = document.getElementById('slow');
+slow.onclick = () => { const on = slow.getAttribute('aria-pressed') !== 'true'; slow.setAttribute('aria-pressed', String(on)); const t = (performance.now() - t0) / 1000 * speed; speed = on ? 0.35 : 1; t0 = performance.now() - t * 1000 / speed; };
+const st = document.getElementById('studio'), sv = document.getElementById('sv');
+st.oninput = () => { studio = +st.value; sv.textContent = studio < 0.75 ? 'Oscura' : studio < 1.25 ? 'Media' : 'Clara'; };
+</script>

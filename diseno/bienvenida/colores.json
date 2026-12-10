@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "notas": "Colores en hex sRGB. 'claro' y 'oscuro' son los dos tonos de la pantalla de bienvenida.",
+  "bus": {
+    "carroceria": "#F2C230",
+    "detalles": "#1B1D22",
+    "parteBaja": "#2C2F35",
+    "rines": "#2C2F35",
+    "faros": "#FFF3D6",
+    "lucecitasVisera": ["#FF2E88", "#20D3DC", "#FFD23F", "#FF8A2E", "#8BE04A", "#3F7BFF", "#A15CFF", "#FF3B30"]
+  },
+  "modos": {
+    "claro": {
+      "fondoInicio": "#5E5848",
+      "fondoFinal": "#FFF3CC",
+      "resplandorFondo": "#FFFFFF",
+      "texto": "#1B1D22",
+      "textoSecundario": "#1B1D22B8",
+      "textoTerciario": "#1B1D229E",
+      "circuloIcono": "#1B1D2212",
+      "iconoReloj": "#C99200",
+      "boton": "#1B1D22",
+      "textoBoton": "#FFFFFF",
+      "flechasBoton": "#F2C641",
+      "enlace": "#1B1D22",
+      "degradadoTexto": "#FFF7DE"
+    },
+    "oscuro": {
+      "fondoInicio": "#07080A",
+      "fondoFinal": "#1E2128",
+      "resplandorFondo": "#46505E",
+      "texto": "#FFFFFF",
+      "textoSecundario": "#FFFFFFC7",
+      "textoTerciario": "#FFFFFF99",
+      "circuloIcono": "#FFFFFF14",
+      "iconoReloj": "#F2C641",
+      "boton": "#F2C641",
+      "textoBoton": "#17181B",
+      "flechasBoton": "#17181B",
+      "enlace": "#F2C641",
+      "degradadoTexto": "#08090C"
+    }
+  },
+  "puntosDeLineas": ["#F2C641", "#D21F1B", "#00535A", "#EE8A2C", "#1E6274", "#23403F", "#1D4384", "#16702E"]
+}

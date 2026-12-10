@@ -1,0 +1,305 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bocetos en movimiento</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a product review of six map styles, side by side
+   IDEA the same street scene played on six phones, like a device lab bench
+   PICTURE the phones themselves, buses driving live on each map
+   COLOUR white ground, near-black ink, each bus line keeps its own colour
+   TYPE Inter 800 for titles, Inter for text (same as the cards)
+   LAYOUT title and controls on top, phones in a grid (3 per row laptop, 2 at 720px, 1 on phone) */
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#141518);--ink:light-dark(#1B1D22,#F2F3F5);--mute:light-dark(#5B616B,#A3A9B3);--line:light-dark(#E4E6EA,#2A2D33);--chip:light-dark(#F3F4F6,#22252B)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;justify-content:space-between;padding-bottom:8px}
+h1{margin:0;font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacing:-.02em;font-weight:800}
+header p{margin:8px 0 0;color:var(--mute);max-width:60ch}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}
+.load{align-self:center;font-size:13px;color:var(--mute)}
+.ctl button{font:600 14px Inter,sans-serif;height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--chip);color:var(--ink);cursor:pointer}
+.ctl button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ctl button:focus-visible{outline:3px solid #2F6FED;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:36px 28px;margin-top:28px}
+figure{margin:0;display:flex;flex-direction:column;gap:12px;align-items:center}
+.phone{position:relative;width:100%;max-width:320px;aspect-ratio:1/2;border-radius:40px;overflow:hidden;background:#EEF0EC;box-shadow:0 0 0 8px #1B1D22,0 18px 40px rgba(0,0,0,.18);isolation:isolate}
+figcaption{width:100%;max-width:320px;display:flex;flex-direction:column;gap:2px}
+figcaption b{font-size:17px;font-weight:800}
+figcaption span{font-size:14px;color:var(--mute)}
+.tag{align-self:flex-start;font-size:12px;font-weight:700;background:#00535A;color:#fff;border-radius:10px;padding:2px 8px;margin-bottom:4px}
+.world{position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0;will-change:transform}
+.world img,.world svg{position:absolute;left:0;top:0;width:390px;height:844px}
+.mk{position:absolute;left:0;top:0;will-change:transform}
+.mk img,.ico img,.one img{max-width:none!important;max-height:none!important}
+.in{transition:opacity .25s,transform .25s}
+.off>.in{opacity:0;transform:scale(.5)}
+.pill{position:absolute;white-space:nowrap;font:700 11px Inter,sans-serif;color:#fff;padding:3px 8px;border-radius:10px;transform:translate(-50%,0)}
+.bub{border-radius:50%;background:#fff;box-sizing:border-box;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.2);display:flex;align-items:flex-end;justify-content:center}
+.bub img{width:76%;height:82%;object-fit:contain;object-position:bottom}
+.arrow{position:absolute;left:50%;top:50%;width:0;height:0}
+.arrow i{position:absolute;left:-7px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:10px solid}
+.clu{border-radius:50%;background:#1B1D22;color:#fff;font:800 14px Inter,sans-serif;display:flex;align-items:center;justify-content:center;border:4px solid #fff;box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.pin{width:40px;height:40px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:-2px 4px 8px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center}
+.pin>div{width:32px;height:32px;border-radius:50%;background:#fff;transform:rotate(45deg);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pin img{width:24px;height:27px;object-fit:contain}
+.lab{position:absolute;left:26px;top:-44px;white-space:nowrap;background:#fff;border-radius:10px;padding:3px 8px;font:800 11px Inter,sans-serif;color:#1B1D22;box-shadow:0 3px 8px rgba(0,0,0,.12)}
+.shadow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.22),rgba(0,0,0,0))}
+.ui{position:absolute;z-index:5000}
+.search{left:14px;right:14px;top:22px;height:42px;border-radius:21px;background:#fff;box-shadow:0 6px 18px rgba(20,30,40,.12);display:flex;align-items:center;gap:8px;padding:0 14px;font-size:13px;color:#5B616B}
+.sheet{left:10px;right:10px;bottom:12px;border-radius:24px;background:#fff;box-shadow:0 10px 26px rgba(20,30,40,.16);padding:12px 14px;color:#1B1D22;font-size:13px;display:flex;flex-direction:column;gap:7px}
+.row{display:flex;align-items:center;gap:8px}
+.row img{width:24px;height:26px;object-fit:contain}
+.row b{flex-grow:1;font-size:13px}
+.eta{font-weight:700;font-size:12px;border-radius:9px;padding:2px 8px;color:#fff;white-space:nowrap}
+.lvl{left:50%;top:76px;transform:translateX(-50%);background:#1B1D22;color:#fff;font:700 12px Inter,sans-serif;border-radius:13px;padding:5px 12px;white-space:nowrap}
+.halo{position:absolute;border-radius:50%;background:rgba(210,31,27,.22);animation:pulse 1.6s ease-out infinite}
+@keyframes pulse{from{transform:scale(.6);opacity:1}to{transform:scale(1.5);opacity:0}}
+.me{position:absolute;width:18px;height:18px;border-radius:50%;background:#2F6FED;border:3px solid #fff;box-shadow:0 0 0 8px rgba(47,111,237,.18);transform:translate(-50%,-50%)}
+.stop{position:absolute;width:24px;height:24px;border-radius:8px;background:#1B1D22;border:3px solid #fff;transform:translate(-50%,-50%);box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.follow{left:10px;right:10px;bottom:12px;border-radius:26px;background:#D21F1B;color:#fff;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.follow .top{display:flex;align-items:center;gap:10px}
+.follow img{width:44px;height:48px;object-fit:contain}
+.bar{height:5px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;border-radius:3px}
+.note{margin-top:32px;font-size:13px;color:var(--mute)}
+.car{position:absolute;left:-9px;top:-20px;width:18px;height:40px;transform-origin:50% 50%}
+.car img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.car span{position:absolute;left:1px;right:1px;top:3px;bottom:-1px;border-radius:5px;background:rgba(0,0,0,.28);box-shadow:0 2px 5px rgba(0,0,0,.25);transform:translate(2px,2px)}
+.pick{position:absolute;width:22px;height:22px;border-radius:50%;background:#000;transform:translate(-50%,-50%);box-shadow:0 0 0 10px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center}
+.pick i{width:8px;height:8px;background:#fff;border-radius:2px}
+.ub{bottom:0;left:0;right:0;border-radius:24px 24px 0 0;gap:6px;padding:10px 14px 16px}
+.opt{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:12px;border:2px solid transparent}
+.opt.sel{border-color:#000}
+.opt img{width:54px;height:32px;object-fit:contain}
+.opt b{font-size:13px}.opt span{font-size:11px;color:#5B616B}.opt .m{white-space:nowrap}
+.two .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.two{margin-top:64px;padding-top:40px;border-top:1px solid var(--line)}
+h2{margin:0;font-size:clamp(28px,4vw,38px);line-height:1.05;letter-spacing:-.02em;font-weight:800}
+.lead{margin:8px 0 0;color:var(--mute);max-width:64ch}
+.close{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:24px}
+.cl{background:light-dark(#EEF0EC,#24272B);border-radius:24px;padding:14px 14px 10px;display:flex;flex-direction:column;gap:6px}
+.cl b{font-size:14px}
+.cl4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.one{position:relative;aspect-ratio:1}
+.one img{width:100%;height:100%;object-fit:contain}
+.car2{position:absolute;left:-22px;top:-22px;width:44px;height:44px;transform-origin:50% 50%}
+.car2.tilt,.car2.mix{left:-28px;top:-30px;width:56px;height:56px}
+.nm{position:absolute;left:0;top:-46px;transform:translateX(-50%);display:flex;align-items:center;gap:5px;white-space:nowrap;background:#fff;color:#1B1D22;font:800 12px Inter,sans-serif;padding:4px 10px 4px 8px;border-radius:12px;box-shadow:0 3px 8px rgba(0,0,0,.14);transition:opacity .2s}
+.nm i{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.plate{font:800 10px Inter,sans-serif;border-radius:7px;padding:1px 5px;border:2px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.2);white-space:nowrap}
+.plate.onmap{position:absolute;left:12px;top:-34px}
+.plate.pl{position:absolute;right:0;top:4px}
+.ico{position:relative;width:60px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.ico img{width:56px;height:56px;object-fit:contain}
+@media(prefers-reduced-motion:reduce){.halo{animation:none}.in{transition:none}}
+</style>
+
+<div class="band">
+  <header>
+    <div>
+      <h1>Bocetos en movimiento</h1>
+      <p>Los mismos 8 buses (2 de cada línea) recorren las mismas calles en los 6 estilos, para ver cuál se entiende y se ve mejor mientras se mueven.</p>
+    </div>
+    <div class="ctl">
+      <span id="load" class="load">Cargando buses…</span>
+      <button id="play" aria-pressed="false">Pausar</button>
+      <button class="sp" data-v="1" aria-pressed="true">1×</button>
+      <button class="sp" data-v="2" aria-pressed="false">2×</button>
+      <button class="sp" data-v="4" aria-pressed="false">4×</button>
+    </div>
+  </header>
+  <div class="grid" id="grid"></div>
+  <section class="two">
+    <h2>Que cada carrito se distinga</h2>
+    <p class="lead">Visto desde arriba, el techo de casi todos los buses es claro y con parrilla, así que todos parecen el mismo carrito. Estas son tres formas de arreglarlo, hechas con los modelos 3D.</p>
+    <div class="close" id="close"></div>
+    <div class="grid" id="grid2"></div>
+  </section>
+  <p class="note">Las imágenes de los buses salen de los modelos 3D. El techo pintado es un diseño para el mapa, no está en los buses reales. Las rutas, paradas y minutos son de ejemplo.</p>
+</div>
+
+<script>
+{
+const BUS={
+  patzunera:{n:'Veloz Patzunera',c:'#F2C641',t:'#1B1D22',ring:'#E0A800'},
+  figueroa:{n:'Figueroa',c:'#D21F1B',t:'#fff',ring:'#D21F1B'},
+  esperanza:{n:'La Esperanza',c:'#00535A',t:'#fff',ring:'#00535A'},
+  sanantonio:{n:'San Antonio',c:'#EE8A2C',t:'#fff',ring:'#EE8A2C'}
+};
+const ISO={0:[83,134],45:[166,134],90:[181,106],135:[166,157],180:[83,174],225:[166,162],270:[181,106],315:[166,134]};
+const ROUTES={
+  patzunera:{p:[[70,120],[70,420],[320,420],[320,120]],v:36},
+  figueroa:{p:[[200,260],[320,260],[320,700],[200,700]],v:32},
+  esperanza:{p:[[70,700],[320,700],[320,420]],v:38},
+  sanantonio:{p:[[200,560],[70,560],[70,260],[200,260]],v:28}
+};
+for(const k in ROUTES){const r=ROUTES[k];r.seg=[];let L=0;r.p.forEach((a,i)=>{const b=r.p[(i+1)%r.p.length];const l=Math.hypot(b[0]-a[0],b[1]-a[1]);r.seg.push({a,b,l,s:L});L+=l});r.L=L}
+const at=(r,d)=>{d=((d%r.L)+r.L)%r.L;for(const s of r.seg){if(d<=s.s+s.l){const t=(d-s.s)/s.l;return[s.a[0]+(s.b[0]-s.a[0])*t,s.a[1]+(s.b[1]-s.a[1])*t]}}return r.p[0]};
+const proj=(r,pt)=>{let best=0,bd=1e9;for(let d=0;d<r.L;d+=1){const q=at(r,d),e=Math.hypot(q[0]-pt[0],q[1]-pt[1]);if(e<bd){bd=e;best=d}}return bd<4?best:null};
+const BUSES=[];Object.keys(BUS).forEach(k=>{[0,.5].forEach((ph,i)=>BUSES.push({k,i,r:ROUTES[k],d0:ROUTES[k].L*ph}))});
+const sg=(b)=>{const run=7.5,cyc=9,t0=T+b.d0/b.r.v,n=Math.floor(t0/cyc),u=Math.min(t0-n*cyc,run);return(n*run+u-Math.sin(2*Math.PI*u/run)*run/(2*Math.PI))*b.r.v-t0*b.r.v+T*b.r.v*run/cyc};
+const state=(b,go)=>{const r=b.r,d=b.d0+(go?sg(b):r.v*T),a=at(r,d-8),c=at(r,d+8),dx=c[0]-a[0],dy=c[1]-a[1],l=Math.hypot(dx,dy)||1;const h=(Math.atan2(dx,-dy)*180/Math.PI+360)%360;return{x:(a[0]+c[0])/2-dy/l*5,y:(a[1]+c[1])/2+dx/l*5,h,d}};
+const STOP=[200,420],MYSTOP=[200,560],ME=[200,345];
+const ROUTE_TXT={patzunera:'Patzún → Guatemala',figueroa:'Chimaltenango → Guatemala',esperanza:'Ruta a Guatemala',sanantonio:'Ruta a Guatemala'};
+const PJ=new Map();const etaTo=(b,pt)=>{const key=b.k+pt;if(!PJ.has(key))PJ.set(key,proj(b.r,pt));const sd=PJ.get(key);if(sd==null)return null;const d=b.d0+b.r.v*T;let rem=((sd-d)%b.r.L+b.r.L)%b.r.L;return rem/b.r.v};
+const mins=s=>s<2.5?'Llegando':Math.max(1,Math.ceil(s/4))+' min';
+const S=n=>'s/'+n+'.webp';
+const routePath=k=>'M'+ROUTES[k].p.map(q=>q.join(' ')).join(' L')+' Z';
+const STYLES=[
+  {id:'toy',t:'1 · Bus de juguete 3/4',d:'El más vistoso: el bus dobla en las esquinas como juguete. Necesita 8 imágenes por bus y ocupa más espacio.'},
+  {id:'top',t:'2 · Vista desde arriba',d:'Una sola imagen por bus que gira suave y deja estela. La más liviana, y se ve clara la dirección.'},
+  {id:'bub',t:'3 · Burbuja con la cara del bus',d:'Se lee rápido aunque haya muchos; cuando se juntan se agrupan solos en un número.'},
+  {id:'pin',t:'4 · Pin con nombre y paradas',d:'El nombre siempre a la vista y la parada con minutos en vivo, pero no dice hacia dónde va.'},
+  {id:'zoom',t:'5 · Cambia según el zoom',d:'Lejos números, a media distancia burbujas con la cara del bus y de cerca el carrito con techo de su color y su nombre.',tag:'Elegida'},
+  {id:'fol',t:'6 · Siguiendo mi bus',d:'La cámara acompaña a tu bus, los demás se apagan y el tiempo baja en vivo.'}
+];
+const STYLES2=[
+  {id:'ub_top',t:'A · Desde arriba, como está ahora',d:'Desde arriba casi todos se ven iguales: techo claro con parrilla. Cuesta saber cuál es cuál.'},
+  {id:'ub_roof',t:'B · Techo pintado de cada línea',d:'Cada línea lleva su color y su dibujo en el techo: flechas, círculos, franjas o mitad y mitad.'},
+  {id:'ub_tilt',t:'C · Un poco inclinado',d:'Como los carros de Uber: se alcanzan a ver los costados, con los colores y detalles reales de cada bus.'},
+  {id:'ub_mix',t:'D · Inclinado + techo + nombre',d:'Costados reales, techo de su color y el nombre de cada bus siempre visible. Si dos nombres chocan, uno se acomoda debajo de su carrito.',tag:'Recomendada'}
+];
+const PLATE={patzunera:'VP',figueroa:'F',esperanza:'E',sanantonio:'SA'};
+const S2=n=>'s2/'+n+'.webp';
+const tiltIdx=h=>Math.round(h/22.5)%16;
+const carSrc=(v,k,h)=>v==='top'?S2(k+'_top'):v==='roof'?S2(k+'_toproof'):S2(k+(v==='tilt'?'_t_':'_tr_')+tiltIdx(h));
+const plate=(k,cls)=>`<span class="plate ${cls||''}" style="background:${BUS[k].c};color:${BUS[k].t}">${PLATE[k]}</span>`;
+let T=0,speed=1,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const grid=document.getElementById('grid');
+const fig=s=>`<figure><div class="phone" data-s="${s.id}"><div class="world"><img src="mapa.svg" alt=""><svg viewBox="0 0 390 844"></svg></div><div class="mks"></div></div><figcaption>${s.tag?`<span class="tag">${s.tag}</span>`:''}<b>${s.t}</b><span>${s.d}</span></figcaption></figure>`;
+grid.innerHTML=STYLES.map(fig).join('');document.getElementById('grid2').innerHTML=STYLES2.map(fig).join('');
+document.getElementById('close').innerHTML=[['top','Desde arriba'],['roof','Techo pintado'],['tilt','Inclinado'],['mix','Inclinado + techo + nombre']].map(([v,t])=>`<div class="cl"><b>${t}</b><div class="cl4">${Object.keys(BUS).map(k=>`<div class="one"><img src="${carSrc(v,k,45)}" alt="${BUS[k].n}" style="${v==='top'||v==='roof'?'transform:rotate(45deg)':''}"></div>`).join('')}</div></div>`).join('');
+const el=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
+const search='<div class="ui search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B616B" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>¿A dónde vas?</div>';
+
+function toyEl(b){const B=BUS[b.k];return el(`<div class="mk"><div class="in"><div class="shadow"></div><img alt="${B.n}" style="position:absolute">${b.i==0?`<span class="pill" style="background:${B.c};color:${B.t}">${B.n}</span>`:''}</div></div>`)}
+function bubEl(b,big){const B=BUS[b.k];return el(`<div class="mk"><div class="in"><div class="arrow"><i style="border-bottom-color:${B.ring}"></i></div><div class="bub" style="position:absolute;left:-20px;top:-20px;width:40px;height:40px;border:3px solid ${B.c}"><img src="${S(b.k+'_frente')}" alt="${B.n}"></div></div></div>`)}
+function cluEl(){return el(`<div class="mk off"><div class="in"><div class="clu" style="position:absolute;left:-22px;top:-22px;width:44px;height:44px"></div></div></div>`)}
+
+const phones=[...document.querySelectorAll('.phone')].map(ph=>{
+  const id=ph.dataset.s,mks=ph.querySelector('.mks'),svg=ph.querySelector('svg'),world=ph.querySelector('.world');
+  const P={id,ph,mks,svg,world,z:1,tx:0,ty:0,items:[],clus:[]};
+  if(id!=='fol'&&!id.startsWith('ub'))mks.insertAdjacentHTML('beforeend',search);
+  if(id==='zoom')P.v='mix';
+  if(id.startsWith('ub')){P.v=id.slice(3);world.querySelector('img').style.filter='grayscale(1)';P.me=el('<div class="pick"><i></i></div>');mks.append(P.me);P.sheet=el('<div class="ui sheet ub"><div style="align-self:center;width:36px;height:4px;border-radius:2px;background:#D9DCE1"></div><b style="font-size:16px">Buses cerca de ti</b><div class="rows"></div></div>');mks.append(P.sheet)}
+  BUSES.forEach(b=>{
+    const it={b};
+    if(id==='toy'){it.toy=toyEl(b);mks.append(it.toy);it.img=it.toy.querySelector('img');it.sh=it.toy.querySelector('.shadow')}
+    if(id==='top'){it.top=el(`<div class="mk"><img src="${S(b.k+'_top')}" alt="${BUS[b.k].n}" style="position:absolute;width:26px;height:56px;left:-13px;top:-28px"></div>`);mks.append(it.top);it.trail=[];it.paths=[0,1,2,3,4].map(j=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('fill','none');p.setAttribute('stroke',BUS[b.k].c);p.setAttribute('stroke-width','6');p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-opacity',String(.08+j*.1));svg.append(p);return p})}
+    if(id==='bub'||id==='zoom'||id==='fol'){it.bub=bubEl(b);mks.append(it.bub);it.arrow=it.bub.querySelector('.arrow')}
+    if(id==='zoom'){it.dot=el(`<div class="mk"><div class="in"><div style="position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:${BUS[b.k].c};border:2px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.2)"></div></div></div>`);mks.append(it.dot)}
+    if(id.startsWith('ub')||id==='zoom'){const v=id==='zoom'?'mix':id.slice(3);it.car=el(`<div class="mk"><img class="car2 ${v}" src="${carSrc(v,b.k,0)}" alt="${BUS[b.k].n}">${v==='mix'?`<span class="nm"><i style="background:${BUS[b.k].c}"></i>${BUS[b.k].n}</span>`:''}</div>`);it.cimg=it.car.firstChild;mks.append(it.car)}
+    if(id==='pin'){const B=BUS[b.k];it.pin=el(`<div class="mk"><div style="position:absolute;left:-20px;top:-50px"><div class="pin" style="background:${B.c}"><div><img src="${S(b.k+'_frente')}" alt="${B.n}"></div></div></div>${b.i==0?`<span class="lab">${B.n}</span>`:''}</div>`);mks.append(it.pin)}
+    P.items.push(it)
+  });
+  if(id==='bub'||id==='zoom')for(let i=0;i<4;i++){const c=cluEl();mks.append(c);P.clus.push(c)}
+  if(id==='pin'){P.stop=el('<div class="stop"></div>');mks.append(P.stop);P.sheet=el('<div class="ui sheet"><span style="font-weight:700;color:#5B616B;font-size:12px">Parada 6a Avenida · próximos buses</span><div class="rows"></div></div>');mks.append(P.sheet)}
+  if(id==='zoom'){P.lvl=el('<div class="ui lvl"></div>');mks.append(P.lvl)}
+  if(id==='fol'){
+    svg.innerHTML=`<path d="${routePath('figueroa')}" stroke="#fff" stroke-width="13" fill="none" stroke-linejoin="round"/><path d="${routePath('figueroa')}" stroke="#D21F1B" stroke-width="7" fill="none" stroke-linejoin="round"/>`;
+    world.querySelector('img').style.opacity='.75';
+    P.halo=el('<div class="halo" style="width:70px;height:70px;margin:-35px 0 0 -35px"></div>');P.me=el('<div class="me"></div>');mks.prepend(P.me);mks.prepend(P.halo);
+    mks.insertAdjacentHTML('beforeend','<div class="ui search" style="font-weight:600;color:#1B1D22">Siguiendo a Figueroa</div>');
+    P.card=el(`<div class="ui follow"><div class="top"><img src="${S('figueroa_frente')}" alt=""><div style="flex-grow:1;display:flex;flex-direction:column"><span style="font-size:11px;opacity:.85">Chimaltenango → Guatemala</span><b style="font-size:18px">Figueroa</b></div><div style="display:flex;flex-direction:column;align-items:flex-end"><span style="font-size:11px;opacity:.85">A tu parada</span><b class="fe" style="font-size:22px;white-space:nowrap"></b></div></div><div class="bar"><i></i></div></div>`);mks.append(P.card)
+  }
+  return P
+});
+
+const place=(e,x,y,z)=>{e.style.transform=`translate(${x}px,${y}px)`;if(z!=null)e.style.zIndex=z};
+const vis=(e,on)=>e.classList.toggle('off',!on);
+function cluster(P,pts,R){
+  const groups=[];pts.forEach(p=>{const g=groups.find(g=>Math.hypot(g.x-p.x,g.y-p.y)<R);if(g){g.m.push(p);g.x=(g.x*(g.m.length-1)+p.x)/g.m.length;g.y=(g.y*(g.m.length-1)+p.y)/g.m.length}else groups.push({x:p.x,y:p.y,m:[p]})});
+  let ci=0;groups.forEach(g=>{if(g.m.length>1){g.m.forEach(p=>p.hide=true);const c=P.clus[ci++];if(c){vis(c,true);place(c,g.x,g.y,4000);c.querySelector('.clu').textContent=g.m.length}}});
+  for(;ci<P.clus.length;ci++)vis(P.clus[ci],false)
+}
+const lerp=(a,b,t)=>a+(b-a)*t;
+function camera(P,W,H){
+  const s=W/390;
+  if(P.id==='zoom'){
+    const cyc=T%17;const far={z:s*.78,cx:195,cy:420},mid={z:s*1.25,cx:195,cy:420},esp=state(BUSES[4]),near={z:s*2.1,cx:esp.x,cy:esp.y};
+    const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;let a,b,t;
+    if(cyc<4){a=b=far;t=0}else if(cyc<5.5){a=far;b=mid;t=ease((cyc-4)/1.5)}else if(cyc<9){a=b=mid;t=0}else if(cyc<10.5){a=mid;b=near;t=ease((cyc-9)/1.5)}else if(cyc<15){a=b=near;t=0}else{a=near;b=far;t=ease((cyc-15)/2)}
+    const z=lerp(a.z,b.z,t),cx=lerp(a.cx,b.cx,t),cy=lerp(a.cy,b.cy,t);return{z,tx:W/2-cx*z,ty:H/2-cy*z,lvl:z<s*1.0?'far':z<s*1.7?'mid':'near'}
+  }
+  if(P.id==='fol'){
+    const f=state(BUSES[2]),z=s*1.35;let tx=W/2-f.x*z,ty=H*.36-f.y*z;tx=Math.min(0,Math.max(W-390*z,tx));ty=Math.min(0,Math.max(H-130-844*z,ty));
+    P.tx=lerp(P.tx||tx,tx,.08);P.ty=lerp(P.ty||ty,ty,.08);return{z,tx:P.tx,ty:P.ty}
+  }
+  return{z:s,tx:0,ty:-s*30}
+}
+function draw(P){
+  const W=P.ph.clientWidth,H=P.ph.clientHeight;if(!W)return;
+  const cam=camera(P,W,H),k=W/300;
+  P.world.style.transform=`translate(${cam.tx}px,${cam.ty}px) scale(${cam.z})`;
+  const scr=(x,y)=>[cam.tx+x*cam.z,cam.ty+y*cam.z];
+  const pts=P.items.map(it=>{const st=state(it.b,P.id.startsWith('ub')),[x,y]=scr(st.x,st.y);return{it,st,x,y}});
+  const mode=P.id==='zoom'?cam.lvl:null;
+  if(P.lvl)P.lvl.textContent={far:'Lejos · toda la ciudad',mid:'Medio · tu barrio',near:'Cerca · tu calle'}[mode];
+  if(P.id==='bub')cluster(P,pts,40*k);
+  if(P.id==='zoom')cluster(P,mode==='far'?pts:mode==='mid'?pts:[],mode==='far'?70*k:40*k);
+  pts.forEach(p=>{
+    const{it,st,x,y}=p,z=Math.round(y);
+    if(it.toy){
+      const on=P.id==='toy'||mode==='near';vis(it.toy,on);
+      if(on){const q=Math.round(st.h/45)%8*45,f=ISO[q],D=(P.id==='zoom'?.62:.4)*k*(P.id==='zoom'?cam.z/(W/390)/2.1:1),w=f[0]*D,h=f[1]*D;
+        if(it.q!==q){it.img.src=S(`${it.b.k}_iso_${String(q).padStart(3,'0')}`);it.q=q}
+        Object.assign(it.img.style,{width:w+'px',height:h+'px',left:-w/2+'px',top:-h/2+'px'});
+        Object.assign(it.sh.style,{width:w*1.05+'px',height:h*.5+'px',left:-w*.525+'px',top:h*.12+'px'});
+        const pill=it.toy.querySelector('.pill');if(pill)pill.style.top=(-h/2-20)+'px';
+        place(it.toy,x,y+Math.sin(T*9+it.b.d0)*.6,z)}
+    }
+    if(it.top){place(it.top,x,y,z);it.top.firstChild.style.transform=`rotate(${st.h}deg)`;
+      {const l=it.trail[it.trail.length-1];if(!l||Math.hypot(l[0]-st.x,l[1]-st.y)>2.5)it.trail.push([st.x,st.y])}if(it.trail.length>60)it.trail.shift();
+      for(let j=0;j<5;j++){const seg=it.trail.slice(j*12,j*12+13);it.paths[j].setAttribute('d',seg.length>1?'M'+seg.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L'):'')}}
+    if(it.bub){
+      let on=P.id!=='zoom'||mode==='mid';on=on&&!p.hide;vis(it.bub,on);place(it.bub,x,y,z);
+      it.arrow.style.transform=`rotate(${st.h}deg)`;it.arrow.firstChild.style.top='-33px';
+      if(P.id==='fol'){const me=it.b.k==='figueroa'&&it.b.i==0;it.bub.style.opacity=me?'0':'.5'}
+    }
+    if(it.dot)vis(it.dot,mode==='far'&&!p.hide),place(it.dot,x,y,z);
+    if(it.car){const zs=P.id==='zoom'?1.7:1;if(P.id==='zoom')it.car.style.display=mode==='near'?'':'none';place(it.car,x,y,z);const v=P.v;if(v==='top'||v==='roof')it.cimg.style.transform=`rotate(${st.h}deg) scale(${k})`;else{it.cimg.style.transform=`scale(${k*zs})`;const i=tiltIdx(st.h);if(it.ti!==i){it.ti=i;it.cimg.src=carSrc(v,it.b.k,st.h)}}}
+    if(it.pin){place(it.pin,x,y,z);const lb=it.pin.querySelector('.lab');if(lb){const r=x>W*.55;lb.style.left=r?'auto':'26px';lb.style.right=r?'26px':'auto'}}
+  });
+  if(P.id==='pin'){
+    const [sx,sy]=scr(...STOP);P.stop.style.left=sx+'px';P.stop.style.top=sy+'px';
+    const rows=['figueroa','sanantonio','patzunera'].map(k=>{const e=Math.min(...BUSES.filter(b=>b.k===k).map(b=>etaTo(b,STOP)));return{k,e}}).sort((a,b)=>a.e-b.e);
+    const key=rows.map(r=>r.k+mins(r.e)).join();if(key!==P.key){P.key=key;P.sheet.querySelector('.rows').innerHTML=rows.map(r=>`<div class="row"><img src="${S(r.k+'_frente')}" alt=""><b>${BUS[r.k].n}</b><span class="eta" style="background:${BUS[r.k].c};color:${BUS[r.k].t}">${mins(r.e)}</span></div>`).join('')}
+  }
+  if(P.id==='ub_mix'||(P.id==='zoom'&&mode==='near')){const ly=P.id==='zoom'?-62:-46;
+    const taken=[];pts.map(p=>({p,d:Math.hypot(p.st.x-ME[0],p.st.y-ME[1])})).sort((a,b)=>a.d-b.d).forEach(({p})=>{
+      const n=p.it.nm||(p.it.nm=p.it.car.querySelector('.nm'));if(!n)return;if(p.x<-10||p.x>W+10||p.y<0||p.y>H){n.style.opacity='0';return}const w=n.offsetWidth||90,h=24,dx=Math.max(6-(p.x-w/2),Math.min(0,W-6-(p.x+w/2)));n.style.marginLeft=dx+'px';const below=P.id==='zoom'?34:24,top=P.id==='zoom'?110:8,cand=[ly,below,ly-26,below+26].map(o=>({o,r:{l:p.x+dx-w/2-3,t:p.y+o,r:p.x+dx+w/2+3,b:p.y+o+h}}));
+      const ok=cand.find(c=>c.r.t>=top&&c.r.b<=H-4&&!taken.some(q=>c.r.l<q.r&&c.r.r>q.l&&c.r.t<q.b&&c.r.b>q.t))||cand[0];
+      n.style.top=ok.o+'px';n.style.opacity='1';taken.push(ok.r)});
+  }
+  if(P.id.startsWith('ub')){
+    const[mx,my]=scr(...ME);P.me.style.left=mx+'px';P.me.style.top=my+'px';
+    const rows=Object.keys(BUS).map(kk=>{const e=Math.min(...pts.filter(p=>p.it.b.k===kk).map(p=>Math.hypot(p.st.x-ME[0],p.st.y-ME[1])/p.it.b.r.v*1.4));return{k:kk,e}}).sort((a,b)=>a.e-b.e);
+    const key=rows.map(r=>r.k+mins(r.e)).join();if(key!==P.key){P.key=key;P.sheet.querySelector('.rows').innerHTML=rows.slice(0,2).map((r,i)=>`<div class="opt${i==0?' sel':''}"><span class="ico"><img src="${carSrc(P.v,r.k,90)}" alt="" style="${P.v==='top'||P.v==='roof'?'transform:rotate(90deg)':''}"></span><div style="flex-grow:1;display:flex;flex-direction:column"><b>${BUS[r.k].n}</b><span>${ROUTE_TXT[r.k]}</span></div><b class="m">${mins(r.e)}</b></div>`).join('')}
+  }
+  if(P.id==='fol'){
+    const f=pts[2],[mx,my]=scr(...MYSTOP);P.me.style.left=mx+'px';P.me.style.top=my+'px';
+    P.halo.style.left=f.x+'px';P.halo.style.top=f.y+'px';
+    if(!P.toy){P.toy=toyEl(BUSES[2]);P.toy.querySelector('.pill')?.remove();P.mks.append(P.toy);P.timg=P.toy.querySelector('img');P.tsh=P.toy.querySelector('.shadow')}
+    const q=Math.round(f.st.h/45)%8*45,fr=ISO[q],D=.42*k,w=fr[0]*D,h=fr[1]*D;
+    if(P.q!==q){P.timg.src=S('figueroa_iso_'+String(q).padStart(3,'0'));P.q=q}
+    Object.assign(P.timg.style,{width:w+'px',height:h+'px',left:-w/2+'px',top:-h/2+'px'});Object.assign(P.tsh.style,{width:w+'px',height:h*.5+'px',left:-w/2+'px',top:h*.12+'px'});
+    place(P.toy,f.x,f.y,3000);
+    const e=etaTo(BUSES[2],MYSTOP),L=ROUTES.figueroa.L/ROUTES.figueroa.v;P.card.querySelector('.fe').textContent=mins(e);P.card.querySelector('.bar i').style.width=(100-e/L*100).toFixed(1)+'%'
+  }
+}
+let last=performance.now();const shown=new Set(phones);
+const io=new IntersectionObserver(es=>es.forEach(e=>{const P=phones.find(p=>p.ph===e.target);e.isIntersecting?shown.add(P):shown.delete(P)}));phones.forEach(P=>io.observe(P.ph));
+let ready=false;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(playing&&ready)T+=dt*speed;shown.forEach(draw);requestAnimationFrame(frame)}
+T=3;
+{const list=[];Object.keys(BUS).forEach(k=>{list.push(S(k+'_frente'),S2(k+'_top'),S2(k+'_toproof'));[0,45,90,135,180,225,270,315].forEach(q=>list.push(S(k+'_iso_'+String(q).padStart(3,'0'))));for(let i=0;i<16;i++)list.push(S2(k+'_t_'+i),S2(k+'_tr_'+i))});
+ const msg=document.getElementById('load');let n=0;window.__keep=list.map(src=>{const im=new Image();const done=()=>{n++;msg.textContent=n<list.length?`Cargando buses… ${n} de ${list.length}`:'';if(n===list.length){ready=true;msg.hidden=true;phones.forEach(draw)}};im.onload=im.onerror=done;im.src=src;return im});
+ setTimeout(()=>{if(!ready){ready=true;msg.hidden=true}},15000)}
+phones.forEach(draw);requestAnimationFrame(frame);
+const pb=document.getElementById('play');const syncPlay=()=>{pb.textContent=playing?'Pausar':'Reproducir';pb.setAttribute('aria-pressed',String(!playing))};syncPlay();
+pb.onclick=()=>{playing=!playing;syncPlay()};
+document.querySelectorAll('.sp').forEach(b=>b.onclick=()=>{speed=+b.dataset.v;document.querySelectorAll('.sp').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+}
+</script>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 342 420" width="342" height="420">
+  <!-- Fondo de card para Esmeralda. Capas de atrás hacia adelante. Radio de la card: 32. -->
+  <defs><clipPath id="card"><rect width="342" height="420" rx="32"/></clipPath></defs>
+  <g clip-path="url(#card)">
+    <rect width="342" height="420" fill="#24484A"/>
+    <!-- forma de ventana (píldora) -->
+    <rect x="214" y="-120" width="200" height="250" rx="96" fill="#38585A" transform="rotate(-18 314 5)"/>
+    <!-- rueda -->
+    <circle cx="26" cy="404" r="96" fill="#1C383A"/>
+    <circle cx="26" cy="404" r="38" fill="#38585A"/>
+    <!-- franja diagonal y filete -->
+    <rect x="-80" y="236" width="500" height="46" rx="23" fill="#1C383A" transform="rotate(-12 171 259)"/>
+    <rect x="-80" y="292" width="500" height="9" rx="4.5" fill="#F4EEDF" opacity="0.55" transform="rotate(-12 171 296)"/>
+    <!-- panel donde se para el bus -->
+    <rect x="16" y="214" width="310" height="128" rx="28" fill="#38585A" opacity="0.5"/>
+    <!-- luces de cabina -->
+    <circle cx="258" cy="200" r="5" fill="#F4EEDF"/><circle cx="276" cy="200" r="5" fill="#F4EEDF"/><circle cx="294" cy="200" r="5" fill="#F4EEDF"/>
+    <!-- chevrones de la defensa -->
+    <path d="M34 228 l12 12 l-12 12 M50 228 l12 12 l-12 12" fill="none" stroke="#38585A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

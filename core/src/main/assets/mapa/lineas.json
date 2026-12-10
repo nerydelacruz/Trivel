@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "notas": "Colores en hex sRGB. Las imágenes están a 4x (1 dp = 4 px).",
+  "lineas": [
+    {
+      "clave": "veloz_patzunera",
+      "nombre": "Veloz Patzunera",
+      "color": "#F2C641",
+      "colorTexto": "#1B1D22",
+      "colorFlecha": "#E0A800",
+      "ruta": "Patzún → Guatemala",
+      "carrito": "imagenes/veloz_patzunera/carrito/carrito_{00-15}.webp",
+      "burbuja": "imagenes/veloz_patzunera/burbuja/burbuja_{00-15}.webp",
+      "punto": "imagenes/veloz_patzunera/punto.webp"
+    },
+    {
+      "clave": "figueroa",
+      "nombre": "Figueroa",
+      "color": "#D21F1B",
+      "colorTexto": "#FFFFFF",
+      "colorFlecha": "#D21F1B",
+      "ruta": "Chimaltenango → Guatemala",
+      "carrito": "imagenes/figueroa/carrito/carrito_{00-15}.webp",
+      "burbuja": "imagenes/figueroa/burbuja/burbuja_{00-15}.webp",
+      "punto": "imagenes/figueroa/punto.webp"
+    },
+    {
+      "clave": "la_esperanza",
+      "nombre": "La Esperanza",
+      "color": "#00535A",
+      "colorTexto": "#FFFFFF",
+      "colorFlecha": "#00535A",
+      "ruta": "Ruta a Guatemala",
+      "carrito": "imagenes/la_esperanza/carrito/carrito_{00-15}.webp",
+      "burbuja": "imagenes/la_esperanza/burbuja/burbuja_{00-15}.webp",
+      "punto": "imagenes/la_esperanza/punto.webp"
+    },
+    {
+      "clave": "san_antonio",
+      "nombre": "San Antonio",
+      "color": "#EE8A2C",
+      "colorTexto": "#FFFFFF",
+      "colorFlecha": "#EE8A2C",
+      "ruta": "Ruta a Guatemala",
+      "carrito": "imagenes/san_antonio/carrito/carrito_{00-15}.webp",
+      "burbuja": "imagenes/san_antonio/burbuja/burbuja_{00-15}.webp",
+      "punto": "imagenes/san_antonio/punto.webp"
+    },
+    {
+      "clave": "dorita",
+      "nombre": "Dorita",
+      "color": "#1E6274",
+      "colorTexto": "#FFFFFF",
+      "colorFlecha": "#1E6274",
+      "ruta": "Antigua → Guatemala",
+      "carrito": "imagenes/dorita/carrito/carrito_{00-15}.webp",
+      "burbuja": "imagenes/dorita/burbuja/burbuja_{00-15}.webp",
+      "punto": "imagenes/dorita/punto.webp"
+    },
+    {
+      "clave": "esmeralda",
+      "nombre": "Esmeralda",
+      "color": "#23403F",
+      "colorTexto": "#FFFFFF",
+      "colorFlecha": "#23403F",
+      "ruta": "Guatemala → Chimaltenango",
+      "carrito": "imagenes/esmeralda/carrito/carrito_{00-15}.webp",
+      "burbuja": "imagenes/esmeralda/burbuja/burbuja_{00-15}.webp",
+      "punto": "imagenes/esmeralda/punto.webp"
+    },
+    {
+      "clave": "azul_antigua",
+      "nombre": "Orellana",
+      "color": "#1D4384",
+      "colorTexto": "#FFFFFF",
+      "colorFlecha": "#1D4384",
+      "ruta": "Antigua → Ciudad Vieja",
+      "carrito": "imagenes/azul_antigua/carrito/carrito_{00-15}.webp",
+      "burbuja": "imagenes/azul_antigua/burbuja/burbuja_{00-15}.webp",
+      "punto": "imagenes/azul_antigua/punto.webp"
+    },
+    {
+      "clave": "norma",
+      "nombre": "Norma",
+      "color": "#16702E",
+      "colorTexto": "#FFFFFF",
+      "colorFlecha": "#16702E",
+      "ruta": "Antigua → San Lucas",
+      "carrito": "imagenes/norma/carrito/carrito_{00-15}.webp",
+      "burbuja": "imagenes/norma/burbuja/burbuja_{00-15}.webp",
+      "punto": "imagenes/norma/punto.webp"
+    }
+  ]
+}

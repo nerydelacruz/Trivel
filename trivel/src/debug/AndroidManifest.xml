@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Solo en ▶ Run (debug): permite ws:// sin https para hablar con trivel-bakend en tu Mac.
+     La versión de Play Store (release) NO lo tiene: usa wss://. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:usesCleartextTraffic="true" />
+</manifest>

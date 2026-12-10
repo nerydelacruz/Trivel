@@ -1,0 +1,54 @@
+{
+  "dorita": {
+    "nombre": "Dorita",
+    "principal": "#1E6274",
+    "claro": "#327081",
+    "oscuro": "#174C5A",
+    "acento": "#D6B783",
+    "secundario_bus": "#D6B783",
+    "estela_a": "#FFFFFF",
+    "estela_b": "#62919E",
+    "texto": "#FFFFFF",
+    "boton_fondo": "#FFFFFF",
+    "boton_texto": "#174C5A"
+  },
+  "esmeralda": {
+    "nombre": "Esmeralda",
+    "principal": "#24484A",
+    "claro": "#38585A",
+    "oscuro": "#1C383A",
+    "acento": "#F4EEDF",
+    "secundario_bus": "#2D5456",
+    "estela_a": "#FFFFFF",
+    "estela_b": "#667F80",
+    "texto": "#FFFFFF",
+    "boton_fondo": "#FFFFFF",
+    "boton_texto": "#1C383A"
+  },
+  "azul_antigua": {
+    "nombre": "Azul Antigua",
+    "principal": "#1A2F6B",
+    "claro": "#2F4278",
+    "oscuro": "#142553",
+    "acento": "#E5E2AE",
+    "secundario_bus": "#E5E2AE",
+    "estela_a": "#FFFFFF",
+    "estela_b": "#5F6D97",
+    "texto": "#FFFFFF",
+    "boton_fondo": "#FFFFFF",
+    "boton_texto": "#142553"
+  },
+  "norma": {
+    "nombre": "Norma",
+    "principal": "#C8221E",
+    "claro": "#CD3632",
+    "oscuro": "#9C1B17",
+    "acento": "#F4EEDF",
+    "secundario_bus": "#3C5A50",
+    "estela_a": "#FFFFFF",
+    "estela_b": "#D86462",
+    "texto": "#FFFFFF",
+    "boton_fondo": "#FFFFFF",
+    "boton_texto": "#9C1B17"
+  }
+}

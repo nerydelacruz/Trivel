@@ -1,0 +1,58 @@
+{
+  "la_esperanza": {
+    "nombre": "La Esperanza",
+    "principal": "#00535A",
+    "claro": "#176269",
+    "oscuro": "#004146",
+    "acento": "#FF6A00",
+    "secundario_bus": "#00535A",
+    "estela_a": "#FFFFFF",
+    "estela_b": "#4C878C",
+    "texto": "#FFFFFF",
+    "chips_fondo": "rgba(255,255,255,0.20)",
+    "boton_fondo": "#FFFFFF",
+    "boton_texto": "#004146"
+  },
+  "veloz_patzunera": {
+    "nombre": "Veloz Patzunera",
+    "principal": "#F2C641",
+    "claro": "#F3CB52",
+    "oscuro": "#BD9A33",
+    "acento": "#CC1A35",
+    "secundario_bus": "#F2C641",
+    "estela_a": "#FFFFFF",
+    "estela_b": "#F6D77A",
+    "texto": "#1B1D22",
+    "chips_fondo": "rgba(0,0,0,0.10)",
+    "boton_fondo": "#FFFFFF",
+    "boton_texto": "#BD9A33"
+  },
+  "san_antonio": {
+    "nombre": "San Antonio",
+    "principal": "#EE8A2C",
+    "claro": "#F0953F",
+    "oscuro": "#BA6C22",
+    "acento": "#1C1E22",
+    "secundario_bus": "#F2F2EE",
+    "estela_a": "#FFFFFF",
+    "estela_b": "#F3AD6B",
+    "texto": "#FFFFFF",
+    "chips_fondo": "rgba(255,255,255,0.20)",
+    "boton_fondo": "#FFFFFF",
+    "boton_texto": "#BA6C22"
+  },
+  "figueroa": {
+    "nombre": "Figueroa",
+    "principal": "#D21F1B",
+    "claro": "#D63330",
+    "oscuro": "#A41815",
+    "acento": "#F5C21B",
+    "secundario_bus": "#D21F1B",
+    "estela_a": "#FFFFFF",
+    "estela_b": "#E0625F",
+    "texto": "#FFFFFF",
+    "chips_fondo": "rgba(255,255,255,0.20)",
+    "boton_fondo": "#FFFFFF",
+    "boton_texto": "#A41815"
+  }
+}

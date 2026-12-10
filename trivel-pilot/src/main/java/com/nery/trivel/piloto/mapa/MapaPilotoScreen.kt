@@ -1,0 +1,447 @@
+package com.nery.trivel.piloto.mapa
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.composables.icons.lucide.Bus
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntSize
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.model.LatLngBounds
+import com.google.maps.android.compose.Marker
+import com.nery.trivel.feature.mapa.ui.ZOOM_INICIAL
+import com.nery.trivel.feature.mapa.ui.marcadores.DisposicionMapa
+import com.nery.trivel.feature.mapa.ui.marcadores.IconosBuses
+import com.nery.trivel.feature.mapa.ui.marcadores.NivelMapa
+import com.nery.trivel.feature.mapa.ui.marcadores.PosicionEtiqueta
+import com.nery.trivel.feature.mapa.ui.marcadores.calcularDisposicion
+import com.nery.trivel.feature.mapa.ui.marcadores.indiceDireccion
+import com.nery.trivel.feature.mapa.ui.marcadores.siguienteNivel
+import kotlinx.coroutines.launch
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Navigation
+import com.composables.icons.lucide.User
+import com.composables.icons.lucide.Users
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.MapStyleOptions
+import com.google.maps.android.compose.GoogleMap
+import com.google.maps.android.compose.MapProperties
+import com.google.maps.android.compose.MapUiSettings
+import com.google.maps.android.compose.MarkerComposable
+import com.google.maps.android.compose.MarkerState
+import com.google.maps.android.compose.Polyline
+import com.google.maps.android.compose.rememberCameraPositionState
+import com.nery.trivel.core.ui.theme.FuenteApp
+import com.nery.trivel.piloto.inicio.rememberMiUbicacion
+import com.nery.trivel.piloto.inicio.EnvioUbicacion
+import com.nery.trivel.feature.mapa.ui.lineaPorNombre
+import androidx.compose.runtime.DisposableEffect
+import java.util.UUID
+
+// =====================================================================
+//  MAPA DEL PILOTO (negro y amarillo)
+//  ┌──────────────────────────┐
+//  │   mapa oscuro            │
+//  │   ━━━ ruta amarilla ━━━  │
+//  │        (◎) mi bus        │
+//  │ ┌──────────────────────┐ │
+//  │ │ (🚌 Buses) ( 👥 Personas) │
+//  │ │ ◯ Buses cerca        │ │
+//  │ │   4 buses en tu ruta │ │
+//  │ │ [     Ver buses     ]│ │
+//  │ └──────────────────────┘ │
+//  └──────────────────────────┘
+//  Datos de prueba en DatosPruebaMapaPiloto.kt.
+// =====================================================================
+
+private val Amarillo = Color(0xFFF2C641)
+private val Negro = Color(0xFF0E0F12)
+private val Panel = Color(0xFF1E2128)
+private val Gris = Color(0xFF2A2E37)
+private val TextoTenue = Color(0x99FFFFFF)
+
+@Composable
+fun MapaPilotoScreen(
+    nombreBus: String = "Dorita",           // bus que eligió el piloto (define el carrito que ven los pasajeros)
+    tabInicial: TabMapa = TabMapa.Buses,
+    onVerLista: (TabMapa) -> Unit = {}, // LÓGICA: abrir la lista de buses o de personas
+) {
+    var tab by rememberSaveable { mutableStateOf(tabInicial) }
+
+    Box(Modifier.fillMaxSize().background(Negro)) {
+        if (!LocalInspectionMode.current) {
+            MapaOscuro(tab, nombreBus)
+        }
+
+        TarjetaMapa(
+            tab = tab,
+            onTab = { tab = it },
+            onVerLista = { onVerLista(tab) },
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(16.dp),
+        )
+    }
+}
+
+// ---------------------------------------------------------------------
+//  Mapa
+// ---------------------------------------------------------------------
+
+@Composable
+private fun MapaOscuro(tab: TabMapa, nombreBus: String) {
+    val context = LocalContext.current
+    val densidad = LocalDensity.current.density
+    val alcance = rememberCoroutineScope()
+    val iconos = remember { IconosBuses(context) } // mismos carritos 3D del mapa de pasajeros
+    val miUbicacion = rememberMiUbicacion()
+    val miPosicion = miUbicacion?.let {
+        LatLng(it.latitude, it.longitude)
+    } ?: miPosicionPrueba
+    val marcador = remember { MarkerState(miPosicion) }
+    LaunchedEffect(miPosicion) {
+        marcador.position = miPosicion
+    }
+    val camara = rememberCameraPositionState {
+        position = CameraPosition.fromLatLngZoom(miPosicionPrueba, ZOOM_INICIAL)
+    }
+
+    // Rumbo: hacia dónde va el bus (si se detiene, guarda el último)
+    var rumbo by remember { mutableStateOf(0f) }
+    LaunchedEffect(miUbicacion) {
+        miUbicacion?.takeIf { it.hasBearing() && it.speed > 1f }?.let { rumbo = it.bearing }
+    }
+
+    // La primera vez que llega el GPS, la cámara va hacia el bus
+    var yaCentrado by remember { mutableStateOf(false) }
+    LaunchedEffect(miUbicacion) {
+        if (miUbicacion != null && !yaCentrado) {
+            yaCentrado = true
+            camara.animate(CameraUpdateFactory.newLatLng(miPosicion), 800)
+        }
+    }
+
+    // Enviar cada ubicación al servidor → los pasajeros ven este bus en su mapa
+    val envio = remember { EnvioUbicacion() }
+    val busId = remember { "bus-" + UUID.randomUUID().toString().take(8) }   // nuevo en cada ruta
+    val linea = remember(nombreBus) { lineaPorNombre(nombreBus)?.clave ?: nombreBus.lowercase() }
+    LaunchedEffect(miUbicacion) {
+        miUbicacion?.let { envio.enviar(busId, linea, it, rumbo) }
+    }
+    DisposableEffect(Unit) { onDispose { envio.cerrar() } }   // al salir del mapa, el bus desaparece
+    val estilo = remember { MapStyleOptions(ESTILO_MAPA_OSCURO) }
+
+    // Igual que el mapa de core: según el zoom se ven puntos, burbujas o carritos 3D con nombre.
+    var tamano by remember { mutableStateOf(IntSize.Zero) }
+    var nivel by remember { mutableStateOf(siguienteNivel(NivelMapa.Lejos, ZOOM_INICIAL)) }
+    var disposicion by remember { mutableStateOf<DisposicionMapa?>(null) }
+    var seleccionado by remember { mutableStateOf<String?>(null) }
+    var mapaListo by remember { mutableStateOf(false) }
+    val buses = busesMapaPiloto
+
+    LaunchedEffect(Unit) {
+        snapshotFlow { camara.position.zoom }.collect { zoom -> nivel = siguienteNivel(nivel, zoom) }
+    }
+    LaunchedEffect(mapaListo, nivel, camara.isMoving, tamano, seleccionado) {
+        if (camara.isMoving) return@LaunchedEffect
+        val proyeccion = camara.projection ?: return@LaunchedEffect
+        disposicion = calcularDisposicion(
+            buses, nivel, proyeccion, tamano.width, tamano.height, densidad,
+            miPosicion, seleccionado, iconos,
+        )
+    }
+
+    GoogleMap(
+        modifier = Modifier.fillMaxSize().onSizeChanged { tamano = it },
+        cameraPositionState = camara,
+        onMapLoaded = { mapaListo = true },
+        properties = MapProperties(mapStyleOptions = estilo),
+        uiSettings = MapUiSettings(
+            zoomControlsEnabled = false,
+            myLocationButtonEnabled = false,
+            compassEnabled = false,
+            mapToolbarEnabled = false,
+        ),
+    ) {
+        // Ruta del piloto: halo suave + línea amarilla
+        Polyline(points = rutaPrueba, color = Amarillo.copy(alpha = 0.25f), width = 26f)
+        Polyline(points = rutaPrueba, color = Amarillo, width = 10f)
+
+        when (tab) {
+            TabMapa.Buses -> {
+                val bearing = camara.position.bearing
+                val d = disposicion
+                // Un marcador por bus (se reutiliza, nunca se recrea)
+                for (bus in buses) {
+                    key(bus.id) {
+                        val direccion = bus.rumbo?.let { indiceDireccion(it, bearing) }
+                        val icono = when (nivel) {
+                            NivelMapa.Cerca -> iconos.carrito(bus.linea, direccion ?: 0, d?.etiquetas?.get(bus.id) ?: PosicionEtiqueta.Arriba)
+                            NivelMapa.Medio -> iconos.burbuja(bus.linea, direccion)
+                            NivelMapa.Lejos -> iconos.punto(bus.linea)
+                        }
+                        Marker(
+                            state = remember { MarkerState(bus.posicion) },
+                            icon = icono.descriptor,
+                            anchor = icono.ancla,
+                            visible = d == null || (bus.id in d.visibles && bus.id !in d.agrupados),
+                            zIndex = if (bus.id == seleccionado) 90f else (-bus.posicion.latitude).toFloat(),
+                            title = bus.linea.nombre,
+                            onClick = {
+                                seleccionado = bus.id
+                                alcance.launch { camara.animate(CameraUpdateFactory.newLatLng(bus.posicion), 400) }
+                                true
+                            },
+                        )
+                    }
+                }
+                // Grupos con número (lejos y medio)
+                d?.grupos?.forEach { grupo ->
+                    key(grupo.clave) {
+                        val limites = remember { LatLngBounds.builder().apply { grupo.buses.forEach { include(it.posicion) } }.build() }
+                        val icono = iconos.grupo(grupo.buses.size)
+                        Marker(
+                            state = remember { MarkerState(limites.center) },
+                            icon = icono.descriptor,
+                            anchor = icono.ancla,
+                            zIndex = 60f,
+                            onClick = {
+                                alcance.launch { camara.animate(CameraUpdateFactory.newLatLngBounds(limites, (48 * densidad).toInt()), 500) }
+                                true
+                            },
+                        )
+                    }
+                }
+            }
+            TabMapa.Personas -> personasPrueba.forEach { p ->
+                MarkerComposable(
+                    keys = arrayOf(p.id, "personas"),
+                    state = remember(p.id) { MarkerState(p.posicion) },
+                    anchor = Offset(0.5f, 0.5f),
+                    title = p.lugar,
+                ) { MarcadorPersonas(p.cantidad) }
+            }
+        }
+
+        // Mi bus (encima de todo)
+        MarkerComposable(
+            keys = arrayOf("yo"),
+            state = marcador,
+            anchor = Offset(0.5f, 0.5f),
+            zIndex = 100f,
+            flat = true,              // gira junto con el mapa
+            rotation = rumbo - 45f,   // el ícono ya apunta 45° (noreste), por eso se resta
+        ) { MiBus() }
+    }
+}
+
+/** Mi bus: círculo amarillo con halos, como la referencia. */
+@Composable
+private fun MiBus() {
+    Box(
+        Modifier.size(92.dp).clip(CircleShape).background(Amarillo.copy(alpha = 0.18f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier.size(64.dp).clip(CircleShape).background(Amarillo.copy(alpha = 0.35f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(Amarillo)
+                    .border(3.dp, Negro, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Lucide.Navigation, contentDescription = "Mi bus", tint = Negro, modifier = Modifier.size(20.dp))
+            }
+        }
+    }
+}
+
+/** Personas esperando: círculo amarillo con el número. */
+@Composable
+private fun MarcadorPersonas(cantidad: Int) {
+    Row(
+        Modifier
+            .clip(RoundedCornerShape(50))
+            .background(Amarillo)
+            .border(2.dp, Negro, RoundedCornerShape(50))
+            .padding(horizontal = 10.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Lucide.User, contentDescription = null, tint = Negro, modifier = Modifier.size(14.dp))
+        Spacer(Modifier.width(4.dp))
+        Text("$cantidad", color = Negro, fontFamily = FuenteApp, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+    }
+}
+
+// ---------------------------------------------------------------------
+//  Tarjeta de abajo con tabs
+// ---------------------------------------------------------------------
+
+@Composable
+private fun TarjetaMapa(
+    tab: TabMapa,
+    onTab: (TabMapa) -> Unit,
+    onVerLista: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(28.dp))
+            .background(Panel)
+            .padding(20.dp)
+    ) {
+        // Tabs
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            TabPastilla(Lucide.Bus, TextosMapaPiloto.tabBuses, tab == TabMapa.Buses) { onTab(TabMapa.Buses) }
+            TabPastilla(Lucide.Users, TextosMapaPiloto.tabPersonas, tab == TabMapa.Personas) { onTab(TabMapa.Personas) }
+        }
+        Spacer(Modifier.height(18.dp))
+
+        // Contenido según el tab
+        AnimatedContent(
+            targetState = tab,
+            transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(150)) },
+            label = "tab",
+        ) { t ->
+            val (icono, titulo, detalle) = when (t) {
+                TabMapa.Buses -> Triple(
+                    Lucide.Bus,
+                    TextosMapaPiloto.tituloBuses,
+                    TextosMapaPiloto.detalleBuses(
+                        busesMapaPiloto.size,
+                        "${busesMapaPiloto.minOf { metrosEntre(it.posicion, miPosicionPrueba) }.toInt() / 10 * 10} m",
+                    ),
+                )
+                TabMapa.Personas -> Triple(
+                    Lucide.Users,
+                    TextosMapaPiloto.tituloPersonas,
+                    TextosMapaPiloto.detallePersonas(personasPrueba.sumOf { it.cantidad }, personasPrueba.size),
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.size(56.dp).clip(CircleShape).background(Amarillo),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(icono, contentDescription = null, tint = Negro, modifier = Modifier.size(26.dp))
+                }
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(titulo, color = Color.White, fontFamily = FuenteApp, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        detalle, color = TextoTenue, fontFamily = FuenteApp, fontSize = 13.sp,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(18.dp))
+
+        // Botón principal
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(56.dp)
+                .clip(RoundedCornerShape(50))
+                .background(Amarillo)
+                .clickable(onClick = onVerLista),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                if (tab == TabMapa.Buses) TextosMapaPiloto.botonBuses else TextosMapaPiloto.botonPersonas,
+                color = Negro, fontFamily = FuenteApp, fontWeight = FontWeight.SemiBold, fontSize = 16.sp,
+            )
+        }
+    }
+}
+
+/** Pastilla del tab: amarilla si está elegida (ícono en círculo negro), gris si no. */
+@Composable
+private fun TabPastilla(icono: ImageVector, texto: String, elegido: Boolean, onClick: () -> Unit) {
+    val fondo by animateColorAsState(if (elegido) Amarillo else Gris, tween(250), label = "fondoTab")
+    val colorTexto by animateColorAsState(if (elegido) Negro else Color.White, tween(250), label = "textoTab")
+    Row(
+        Modifier
+            .height(44.dp)
+            .clip(RoundedCornerShape(50))
+            .background(fondo)
+            .clickable(onClick = onClick)
+            .padding(start = 5.dp, end = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier.size(34.dp).clip(CircleShape).background(if (elegido) Negro else Color.Transparent),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icono, contentDescription = null, tint = if (elegido) Amarillo else Color.White, modifier = Modifier.size(18.dp))
+        }
+        Spacer(Modifier.width(6.dp))
+        Text(texto, color = colorTexto, fontFamily = FuenteApp, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+    }
+}
+
+// ---------------------------------------------------------------------
+//  Previews (sin mapa: Google Maps no se dibuja en la vista previa)
+// ---------------------------------------------------------------------
+
+@Preview(showBackground = true, widthDp = 390, heightDp = 844, name = "Mapa · Buses")
+@Composable
+private fun PreviewMapaBuses() = MapaPilotoScreen(tabInicial = TabMapa.Buses)
+
+@Preview(showBackground = true, widthDp = 390, heightDp = 844, name = "Mapa · Personas")
+@Composable
+private fun PreviewMapaPersonas() = MapaPilotoScreen(tabInicial = TabMapa.Personas)
