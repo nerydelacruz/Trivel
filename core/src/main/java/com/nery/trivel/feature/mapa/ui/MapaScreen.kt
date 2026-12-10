@@ -48,6 +48,7 @@ import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.Dash
 import com.google.android.gms.maps.model.Gap
+import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
 import com.google.maps.android.compose.Circle
 import com.google.maps.android.compose.GoogleMap
@@ -63,6 +64,7 @@ import com.nery.trivel.feature.mapa.ui.marcadores.PosicionEtiqueta
 import com.nery.trivel.feature.mapa.ui.marcadores.calcularDisposicion
 import com.nery.trivel.feature.mapa.ui.marcadores.indiceDireccion
 import com.nery.trivel.feature.mapa.ui.marcadores.siguienteNivel
+import com.nery.trivel.core.gps.rememberMiUbicacion
 import kotlinx.coroutines.launch
 
 // =====================================================================
@@ -86,8 +88,23 @@ fun MapaScreen() {
     // Para ver los de prueba: val buses = busesEnMapaPrueba
     val buses = rememberBusesEnVivo()
 
+    // GPS real del pasajero (null mientras no hay permiso o no llega la primera lectura)
+    val miUbicacion = rememberMiUbicacion()
+    val miPosicion = miUbicacion?.let { LatLng(it.latitude, it.longitude) }
+    val puntoUsuario = remember { MarkerState(centroMapaPrueba) }
+    LaunchedEffect(miPosicion) { miPosicion?.let { puntoUsuario.position = it } }
+
     val camara = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(centroMapaPrueba, ZOOM_INICIAL)
+    }
+
+    // La primera vez que llega el GPS, la cámara va a donde está el pasajero
+    var yaCentrado by remember { mutableStateOf(false) }
+    LaunchedEffect(miPosicion) {
+        if (miPosicion != null && !yaCentrado) {
+            yaCentrado = true
+            camara.animate(CameraUpdateFactory.newLatLngZoom(miPosicion, ZOOM_INICIAL), 800)
+        }
     }
     var tamano by remember { mutableStateOf(IntSize.Zero) }
     var nivel by remember { mutableStateOf(siguienteNivel(NivelMapa.Lejos, ZOOM_INICIAL)) }
@@ -113,7 +130,7 @@ fun MapaScreen() {
         val proyeccion = camara.projection ?: return@LaunchedEffect
         disposicion = calcularDisposicion(
             buses, nivel, proyeccion, tamano.width, tamano.height, densidad,
-            ubicacionUsuarioPrueba, seleccionado, iconos,
+            miPosicion ?: centroMapaPrueba, seleccionado, iconos,
         )
     }
 
@@ -131,22 +148,24 @@ fun MapaScreen() {
                 mapToolbarEnabled = false,
             ),
         ) {
-            // Zona cercana al usuario: círculo azul transparente con borde punteado.
-            Circle(
-                center = ubicacionUsuarioPrueba,
-                radius = RADIO_CERCANIA_METROS,
-                fillColor = AzulUsuario.copy(alpha = 0.10f),
-                strokeColor = AzulUsuario.copy(alpha = 0.7f),
-                strokeWidth = 3f,
-                strokePattern = listOf(Dash(24f), Gap(16f)),
-            )
+            // Solo con GPS real: zona cercana (círculo punteado) y punto azul del pasajero.
+            if (miPosicion != null) {
+                Circle(
+                    center = miPosicion,
+                    radius = RADIO_CERCANIA_METROS,
+                    fillColor = AzulUsuario.copy(alpha = 0.10f),
+                    strokeColor = AzulUsuario.copy(alpha = 0.7f),
+                    strokeWidth = 3f,
+                    strokePattern = listOf(Dash(24f), Gap(16f)),
+                )
 
-            // Punto del usuario.
-            MarkerComposable(
-                state = remember { MarkerState(ubicacionUsuarioPrueba) },
-                anchor = Offset(0.5f, 0.5f),
-                zIndex = 50f,
-            ) { PuntoUsuario() }
+                MarkerComposable(
+                    keys = arrayOf("usuario"),
+                    state = puntoUsuario,
+                    anchor = Offset(0.5f, 0.5f),
+                    zIndex = 50f,
+                ) { PuntoUsuario() }
+            }
 
             val bearing = camara.position.bearing
             val d = disposicion
@@ -246,9 +265,9 @@ fun MapaScreen() {
                 }
             }
             Spacer(Modifier.height(12.dp))
-            // Centra el mapa en el usuario (por ahora, la ubicación de prueba).
+            // Centra el mapa en el pasajero (sin GPS todavía: centro de Antigua).
             BotonMapa(Lucide.Navigation, "Mi ubicación") {
-                alcance.launch { camara.animate(CameraUpdateFactory.newLatLngZoom(ubicacionUsuarioPrueba, 16.5f)) }
+                alcance.launch { camara.animate(CameraUpdateFactory.newLatLngZoom(miPosicion ?: centroMapaPrueba, 16.5f)) }
             }
         }
     }

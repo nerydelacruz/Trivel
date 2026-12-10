@@ -68,6 +68,7 @@ dependencies {
     api(libs.maps.compose)
     api(libs.lucide)
     api(libs.sceneview) // 3D (Filament) para la tarjeta con bus
+    implementation(libs.androidx.activity.compose) // pedir permiso de ubicación desde Compose
     api(libs.okhttp) // WebSocket con el servidor (GPS de pilotos en vivo)
     implementation(libs.media3.exoplayer) // video de la bienvenida
     implementation(libs.media3.ui)

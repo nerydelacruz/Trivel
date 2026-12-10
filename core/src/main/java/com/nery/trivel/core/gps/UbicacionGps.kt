@@ -1,4 +1,5 @@
-package com.nery.trivel.piloto.inicio;
+// GPS compartido: lo usan la app de pasajeros (punto azul) y la del piloto (envío al servidor).
+package com.nery.trivel.core.gps
 
 import android.Manifest
 import android.annotation.SuppressLint;

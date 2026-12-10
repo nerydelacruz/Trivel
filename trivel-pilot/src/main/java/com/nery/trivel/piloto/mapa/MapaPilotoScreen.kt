@@ -79,7 +79,7 @@ import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.nery.trivel.core.ui.theme.FuenteApp
-import com.nery.trivel.piloto.inicio.rememberMiUbicacion
+import com.nery.trivel.core.gps.rememberMiUbicacion
 import com.nery.trivel.piloto.inicio.EnvioUbicacion
 import com.nery.trivel.feature.mapa.ui.lineaPorNombre
 import androidx.compose.runtime.DisposableEffect

@@ -21,8 +21,8 @@ android {
         applicationId = "com.nery.trivel"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.0.1" // lo que ven los testers · versionCode sube +1 en cada subida a Play
+        versionCode = 2
+        versionName = "0.0.2" // lo que ven los testers · versionCode sube +1 en cada subida a Play
         val props = Properties().apply {
             load(rootProject.file("local.properties").inputStream())
         }
