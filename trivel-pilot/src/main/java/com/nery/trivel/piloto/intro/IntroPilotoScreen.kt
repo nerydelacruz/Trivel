@@ -6,10 +6,11 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,7 +24,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -39,8 +43,9 @@ import kotlinx.coroutines.launch
 //  3. Llama a onTerminar() → pasa a la pantalla de inicio.
 // =====================================================================
 
-private const val PALABRA_1 = "TRIVEL"
-private const val PALABRA_2 = "PILOT"
+private const val PALABRA_1A = "Tri"
+private const val PALABRA_1B = "vel"
+private const val PALABRA_2 = "PILOTO"
 
 private val Fondo = Color(0xFF0E0F12)
 private val Amarillo = Color(0xFFF2C641)
@@ -72,27 +77,31 @@ fun IntroPilotoScreen(
             .background(Fondo),
         contentAlignment = Alignment.Center,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        // Mismo logo que la pantalla de inicio: "Tri" amarillo + "vel" blanco · PILOTO
+        Row(verticalAlignment = Alignment.Bottom) {
             Text(
-                PALABRA_1,
-                color = Amarillo,
+                buildAnnotatedString {
+                    withStyle(SpanStyle(color = Amarillo)) { append(PALABRA_1A) }
+                    withStyle(SpanStyle(color = Color.White)) { append(PALABRA_1B) }
+                },
                 fontFamily = FuenteApp,
-                fontWeight = FontWeight.Medium,
-                fontSize = 44.sp,
-                letterSpacing = (24 - 12 * aparecer.value).sp, // de muy separadas a juntas
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 56.sp,
+                letterSpacing = (12 - 12 * aparecer.value).sp, // de separadas a juntas
                 modifier = Modifier
                     .graphicsLayer { alpha = aparecer.value }
                     .brillo(brillo1.value),
             )
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.width(10.dp))
             Text(
                 PALABRA_2,
-                color = Amarillo.copy(alpha = 0.85f),
+                color = Amarillo,
                 fontFamily = FuenteApp,
-                fontWeight = FontWeight.Light,
-                fontSize = 16.sp,
-                letterSpacing = (16 - 6 * aparecer.value).sp,
+                fontWeight = FontWeight.Medium,
+                fontSize = 13.sp,
+                letterSpacing = (9 - 6 * aparecer.value).sp,
                 modifier = Modifier
+                    .padding(bottom = 14.dp)
                     .graphicsLayer { alpha = aparecer.value }
                     .brillo(brillo2.value),
             )

@@ -1,5 +1,6 @@
 package com.nery.trivel.home
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
@@ -81,6 +82,7 @@ fun TarjetaBus(
     buses: List<BusPrueba>,
     modifier: Modifier = Modifier,
     engine: Engine = rememberEngine(),   // pásale el mismo motor a todas las cards
+    onVerRuta: () -> Unit = {},          // botón ↗: abre el mapa con los buses de la región
 ) {
     var indice by remember { mutableIntStateOf(0) }
     val actual = buses[indice]
@@ -167,6 +169,7 @@ fun TarjetaBus(
         // 4. Interfaz.
         InterfazTarjeta(
             bus = actual,
+            onVerRuta = onVerRuta,
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer {
@@ -178,7 +181,7 @@ fun TarjetaBus(
 }
 
 @Composable
-private fun InterfazTarjeta(bus: BusPrueba, modifier: Modifier = Modifier) {
+private fun InterfazTarjeta(bus: BusPrueba, onVerRuta: () -> Unit, modifier: Modifier = Modifier) {
     val texto = bus.colores.texto          // blanco, u oscuro en buses claros
     val fondoChip = bus.colores.chipsFondo
     Box(modifier.padding(20.dp)) {
@@ -192,9 +195,9 @@ private fun InterfazTarjeta(bus: BusPrueba, modifier: Modifier = Modifier) {
                     ChipTranslucido(bus.frecuencia, texto, fondoChip)
                     ChipTranslucido(bus.sentido, texto, fondoChip)
                 }
-                // LÓGICA: aquí va lo que haga el botón ↗ (abrir la ruta).
+                // Botón ↗: abre el mapa con los buses de esta región
                 Box(
-                    Modifier.size(52.dp).background(Color.White, CircleShape),
+                    Modifier.size(52.dp).background(Color.White, CircleShape).clip(CircleShape).clickable(onClick = onVerRuta),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(Lucide.ArrowUpRight, contentDescription = "Ver ruta", tint = bus.colores.botonTexto, modifier = Modifier.size(22.dp))

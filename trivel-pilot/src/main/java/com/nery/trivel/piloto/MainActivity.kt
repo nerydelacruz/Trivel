@@ -16,11 +16,16 @@ import com.nery.trivel.piloto.intro.IntroPilotoScreen
 import com.nery.trivel.piloto.registro.RegistroPiloto
 import com.nery.trivel.piloto.elegirbus.ElegirBusScreen
 import com.nery.trivel.piloto.mapa.MapaPilotoScreen
+import com.nery.trivel.piloto.permisos.PermisosPilotoScreen
+import com.nery.trivel.piloto.permisos.permisosPilotoCompletos
 
 /** Pantallas de la app del piloto, en orden. */
-private enum class Pantalla { Intro, Inicio, Registro, ElegirBus, Mapa }
+private enum class Pantalla { Intro, Inicio, Registro, ElegirBus, Permisos, Mapa }
 
 class MainActivity : ComponentActivity() {
+    /** Si falta algún permiso, primero la pantalla de permisos; si no, directo al mapa. */
+    private fun despuesDeElegir() = if (permisosPilotoCompletos(this)) Pantalla.Mapa else Pantalla.Permisos
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -44,9 +49,14 @@ class MainActivity : ComponentActivity() {
                         BackHandler { pantalla = Pantalla.Registro }
                         ElegirBusScreen(
                             onVolver = { pantalla = Pantalla.Registro },
-                            onElegir = { bus -> nombreBus = bus.nombre; pantalla = Pantalla.Mapa }, // LÓGICA: guardar el bus en el servidor
-                            onAgregarBus = { bus -> nombreBus = bus.nombre; pantalla = Pantalla.Mapa }, // LÓGICA: mandar el bus nuevo a revisión
+                            onElegir = { bus -> nombreBus = bus.nombre; pantalla = despuesDeElegir() }, // LÓGICA: guardar el bus en el servidor
+                            onAgregarBus = { bus -> nombreBus = bus.nombre; pantalla = despuesDeElegir() }, // LÓGICA: mandar el bus nuevo a revisión
                         )
+                    }
+                    Pantalla.Permisos -> {
+                        // Ubicación precisa + batería + notificaciones (sin esto no ven el bus)
+                        BackHandler { pantalla = Pantalla.ElegirBus }
+                        PermisosPilotoScreen(onListo = { pantalla = Pantalla.Mapa })
                     }
                     Pantalla.Mapa -> {
                         BackHandler { pantalla = Pantalla.ElegirBus }

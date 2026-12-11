@@ -216,3 +216,29 @@ trivel/    (applicationId com.nery.trivel)
 
 ### Cómo cambiar entre apps
 En Android Studio, en el selector junto a ▶ Run: `trivel` (pasajeros) o `trivel-pilot` (pilotos). Las dos quedan instaladas a la vez en el celular porque tienen distinto `applicationId`.
+
+## 9. Diseño piloto + paleta y mapa por región en pasajeros (2026-12-11)
+
+### Trivel Piloto
+- **Intro**: logo con "Tri" amarillo + "vel" blanco y "PILOTO" debajo (`intro/IntroPilotoScreen.kt`).
+- **Bienvenida ("Comenzar")**: ya no usa video. Es 3D completo (`inicio/BusBienvenida3D.kt`): el bus entra manejando desde la izquierda y frena, el velo oscuro se aclara, parpadean los faros y se encienden los foquitos del visor. Luego queda en bucle con el motor vibrando, las ruedas girando y un vaivén suave. Lleva brillo (bloom), halos en los faros y luces laterales turquesa/naranja. Si el celular tiene las animaciones apagadas, se salta la entrada.
+  - Rechazado: el bucle 2D sobre la imagen y la transición video→3D, porque el corte se veía brusco.
+- **ElegirBus**: se quitaron los campos "Sale de / Va a", "No es mi bus" y el botón ‹. El bus 3D (`BusPose3D.kt`) tiene faros con halo, brillo y micas ámbar/rojas que laten.
+- **Permisos** (`permisos/PermisosPilotoScreen.kt`, nueva): 1) ubicación precisa (obligatoria) y 2) notificaciones. El paso pendiente se anima para atraer el toque de personas mayores (pulso, onda y "👆 Toca aquí").
+  - Decidido: NO pedir "ubicación siempre", porque el servicio en primer plano basta. Tampoco hay paso de batería por ahora.
+  - Flujo: ElegirBus → Permisos (si faltan) → Mapa.
+- **Mapa del piloto**: se quitó la línea amarilla de prueba. La tarjeta de abajo tiene borde amarillo, arranca **minimizada** (solo los tabs) y se maximiza con la flecha, arrastrando o tocando un tab.
+  - Tab **Personas**: avatares apilados dentro del tab y la lista de conectados dentro de la misma tarjeta (tiempo conectado y metros, estilo oscuro con acentos amarillos). Datos de prueba en `pasajerosConectadosPrueba`.
+  - Tab **Buses**: lista con la foto del carrito de cada línea.
+  - Código: `mapa/ListaPersonas.kt`.
+
+### Trivel (pasajeros)
+- **Paleta central** `core/.../core/ui/theme/ColoresTrivel.kt` (amarillo #F2C641, negro, blanco y sus variantes, con reglas de contraste). Las **cards de buses NO se tocan**.
+- **Inicio**: bloque amarillo arriba (perfil, campana, título, buscador y filtro). Se quitaron los chips y "Ver mapa": solo quedan las cards.
+- **La flecha ↗ de cada card** abre el mapa de su región (`RegionMapa` en `DatosPruebaMapa.kt`): Antigua (Dorita, Esmeralda, Orellana, Norma) y Chimaltenango (Figueroa, Veloz Patzunera, La Esperanza, San Antonio).
+- **Mapa por región** (`MapaScreen(region)` + `PanelBuses.kt`):
+  - Botón ‹ arriba; el zoom y "mi ubicación" a la derecha.
+  - Panel blanco abajo con dos modos:
+    - Mosaico de líneas con foto: la elegida en amarillo. Filtra el mapa y encuadra esos buses.
+    - Lista con chips, ordenada por distancia y con "A X min" estimado a 20 km/h. Tocar un bus hace zoom sobre él.
+  - `PRUEBA_SI_NO_HAY_PILOTOS = true`: si no hay pilotos conectados en la región, se ven buses de prueba. **Ponerlo en false antes de producción.**

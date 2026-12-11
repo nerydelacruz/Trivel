@@ -1,5 +1,9 @@
 package com.nery.trivel.feature.mapa.ui
 
+import androidx.compose.foundation.layout.PaddingValues
+import com.composables.icons.lucide.ChevronLeft
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.nery.trivel.core.ui.theme.ColoresTrivel
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -74,11 +78,20 @@ import kotlinx.coroutines.launch
 //  nombre (cerca). Los datos salen de DatosPruebaMapa.kt.
 // =====================================================================
 
-private val AzulUsuario = Color(0xFF3D7BFF)
-private val TextoBoton = Color(0xFF1B1D22)
+// Paleta de Trivel (core/ui/theme/ColoresTrivel.kt)
+private val C = ColoresTrivel
+private val ColorUsuario = C.Amarillo     // punto "estoy aquí" y su círculo
+private val TextoBoton = C.Negro
 
+/** true = si todavía no hay pilotos conectados en la región, se muestran los buses de prueba. */
+private const val PRUEBA_SI_NO_HAY_PILOTOS = true
+
+/**
+ * @param region   región que abrió la card (Antigua, Chimaltenango); null = todos los buses
+ * @param onVolver botón ‹ de arriba
+ */
 @Composable
-fun MapaScreen() {
+fun MapaScreen(region: RegionMapa? = null, onVolver: () -> Unit = {}) {
     val context = LocalContext.current
     val densidad = LocalDensity.current.density
     val alcance = rememberCoroutineScope()
@@ -86,7 +99,18 @@ fun MapaScreen() {
 
     // Buses reales: llegan del servidor (pilotos conectados). Si cambia `posicion` o `rumbo`, el mismo marcador se actualiza.
     // Para ver los de prueba: val buses = busesEnMapaPrueba
-    val buses = rememberBusesEnVivo()
+    val vivos = rememberBusesEnVivo()
+    // Buses de la región (en vivo; si no hay pilotos todavía, los de prueba)
+    val busesRegion = remember(vivos, region) {
+        val claves = region?.lineas?.map { it.clave }?.toSet()
+        val enRegion = { lista: List<BusEnMapaPrueba> -> if (claves == null) lista else lista.filter { it.linea.clave in claves } }
+        enRegion(vivos).ifEmpty { if (PRUEBA_SI_NO_HAY_PILOTOS) enRegion(busesEnMapaPrueba) else emptyList() }
+    }
+    // Línea elegida en el panel (null = todas) y modo lista/mosaico
+    var filtro by rememberSaveable { mutableStateOf<String?>(null) }
+    var enLista by rememberSaveable { mutableStateOf(false) }
+    val buses = remember(busesRegion, filtro) { busesRegion.filter { filtro == null || it.linea.clave == filtro } }
+    val centroInicial = region?.centro ?: centroMapaPrueba
 
     // GPS real del pasajero (null mientras no hay permiso o no llega la primera lectura)
     val miUbicacion = rememberMiUbicacion()
@@ -95,13 +119,14 @@ fun MapaScreen() {
     LaunchedEffect(miPosicion) { miPosicion?.let { puntoUsuario.position = it } }
 
     val camara = rememberCameraPositionState {
-        position = CameraPosition.fromLatLngZoom(centroMapaPrueba, ZOOM_INICIAL)
+        position = CameraPosition.fromLatLngZoom(centroInicial, ZOOM_INICIAL)
     }
 
     // La primera vez que llega el GPS, la cámara va a donde está el pasajero
     var yaCentrado by remember { mutableStateOf(false) }
     LaunchedEffect(miPosicion) {
-        if (miPosicion != null && !yaCentrado) {
+        // Si el pasajero está lejos de la región (más de 5 km), la cámara se queda en la región.
+        if (miPosicion != null && !yaCentrado && (region == null || metrosEntre(miPosicion, region.centro) < 5_000)) {
             yaCentrado = true
             camara.animate(CameraUpdateFactory.newLatLngZoom(miPosicion, ZOOM_INICIAL), 800)
         }
@@ -139,6 +164,8 @@ fun MapaScreen() {
             modifier = Modifier.fillMaxSize(),
             cameraPositionState = camara,
             onMapLoaded = { mapaListo = true },   // ya hay proyección: primer cálculo de grupos y nombres
+            // Con panel abajo: el mapa centra y encuadra los buses arriba del panel
+            contentPadding = if (region != null) PaddingValues(bottom = 290.dp) else PaddingValues(),
             // Estilo normal de Google Maps: se ven negocios y lugares para orientarse.
             // Se ocultan los controles de Google: usamos los nuestros.
             uiSettings = MapUiSettings(
@@ -153,8 +180,8 @@ fun MapaScreen() {
                 Circle(
                     center = miPosicion,
                     radius = RADIO_CERCANIA_METROS,
-                    fillColor = AzulUsuario.copy(alpha = 0.10f),
-                    strokeColor = AzulUsuario.copy(alpha = 0.7f),
+                    fillColor = ColorUsuario.copy(alpha = 0.10f),
+                    strokeColor = C.AmarilloTexto.copy(alpha = 0.8f),
                     strokeWidth = 3f,
                     strokePattern = listOf(Dash(24f), Gap(16f)),
                 )
@@ -230,31 +257,28 @@ fun MapaScreen() {
             }
         }
 
-        // ---------- Botones de arriba ----------
+        // ---------- Arriba: regresar ----------
         Box(
             Modifier
                 .fillMaxWidth()
                 .systemBarsPadding()
                 .padding(16.dp)
         ) {
-            // LÓGICA: aquí va lo que haga la búsqueda.
-            BotonMapa(Lucide.Search, "Buscar", Modifier.align(Alignment.TopStart)) { }
-            // LÓGICA: aquí va el menú de opciones.
-            BotonMapa(Lucide.Ellipsis, "Más opciones", Modifier.align(Alignment.TopEnd)) { }
+            BotonMapa(Lucide.ChevronLeft, "Regresar", Modifier.align(Alignment.TopStart), onClick = onVolver)
         }
 
         // ---------- Zoom y "mi ubicación" (abajo a la izquierda) ----------
         Column(
             Modifier
-                .align(Alignment.BottomStart)
-                .systemBarsPadding()
-                .padding(16.dp)
+                .align(Alignment.CenterEnd)
+                .padding(end = 16.dp, bottom = 120.dp)
         ) {
             Column(
                 Modifier
                     .width(52.dp)
                     .shadow(6.dp, RoundedCornerShape(16.dp))
-                    .background(Color.White, RoundedCornerShape(16.dp)),
+                    .background(C.Blanco, RoundedCornerShape(16.dp))
+                    .border(1.dp, C.Borde, RoundedCornerShape(16.dp)),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 IconoZoom(Lucide.Plus, "Acercar") {
@@ -266,43 +290,79 @@ fun MapaScreen() {
             }
             Spacer(Modifier.height(12.dp))
             // Centra el mapa en el pasajero (sin GPS todavía: centro de Antigua).
-            BotonMapa(Lucide.Navigation, "Mi ubicación") {
-                alcance.launch { camara.animate(CameraUpdateFactory.newLatLngZoom(miPosicion ?: centroMapaPrueba, 16.5f)) }
+            BotonMapa(Lucide.Navigation, "Mi ubicación", fondo = C.Amarillo, colorIcono = C.Negro) {
+                alcance.launch { camara.animate(CameraUpdateFactory.newLatLngZoom(miPosicion ?: centroInicial, 16.5f)) }
             }
+        }
+
+        // ---------- Panel de abajo: elegir línea / lista de buses ----------
+        if (region != null) {
+            PanelBuses(
+                region = region,
+                buses = busesRegion,
+                filtro = filtro,
+                enLista = enLista,
+                desde = miPosicion ?: region.centro,
+                onFiltro = { clave ->
+                    filtro = clave
+                    // Encuadra los buses de la línea elegida
+                    val elegidos = busesRegion.filter { clave == null || it.linea.clave == clave }
+                    if (elegidos.isNotEmpty()) {
+                        val limites = LatLngBounds.builder().apply { elegidos.forEach { include(it.posicion) } }.build()
+                        alcance.launch {
+                            runCatching { camara.animate(CameraUpdateFactory.newLatLngBounds(limites, (80 * densidad).toInt()), 500) }
+                        }
+                    }
+                },
+                onCambiarModo = { enLista = it },
+                onBusElegido = { bus ->
+                    enLista = false
+                    seleccionado = bus.id
+                    alcance.launch { camara.animate(CameraUpdateFactory.newLatLngZoom(bus.posicion, 17.5f), 500) }
+                },
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
         }
     }
 }
 
-// Punto blanco con borde azul y halo.
+// Punto amarillo con borde negro y halo amarillo.
 @Composable
 private fun PuntoUsuario() {
     Box(
         Modifier
             .size(36.dp)
-            .background(AzulUsuario.copy(alpha = 0.30f), CircleShape),
+            .background(ColorUsuario.copy(alpha = 0.30f), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Box(
             Modifier
                 .size(18.dp)
-                .background(AzulUsuario, CircleShape)
-                .border(3.dp, Color.White, CircleShape)
+                .background(ColorUsuario, CircleShape)
+                .border(3.dp, C.Negro, CircleShape) // borde negro: se distingue sobre el mapa claro
         )
     }
 }
 
 // Botón blanco con sombra (buscar, más, mi ubicación).
 @Composable
-private fun BotonMapa(icono: ImageVector, descripcion: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun BotonMapa(
+    icono: ImageVector,
+    descripcion: String,
+    modifier: Modifier = Modifier,
+    fondo: Color = C.Blanco,
+    colorIcono: Color = TextoBoton,
+    onClick: () -> Unit,
+) {
     Box(
         modifier
             .size(52.dp)
             .shadow(6.dp, RoundedCornerShape(16.dp))
-            .background(Color.White, RoundedCornerShape(16.dp))
+            .background(fondo, RoundedCornerShape(16.dp))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icono, contentDescription = descripcion, tint = TextoBoton, modifier = Modifier.size(22.dp))
+        Icon(icono, contentDescription = descripcion, tint = colorIcono, modifier = Modifier.size(22.dp))
     }
 }
 

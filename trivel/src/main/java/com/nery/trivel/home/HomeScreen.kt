@@ -1,6 +1,13 @@
 package com.nery.trivel.home
 
 import io.github.sceneview.rememberEngine
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
+import com.nery.trivel.core.ui.theme.ColoresTrivel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -45,64 +52,76 @@ import com.composables.icons.lucide.Search
 import com.composables.icons.lucide.User
 import com.nery.trivel.core.ui.theme.FuenteApp
 
-private val RojoActivo = Color(0xFFFF5354)
+// Colores: paleta única de Trivel (core/ui/theme/ColoresTrivel.kt). Las cards de buses usan los suyos.
+private val C = ColoresTrivel
+
+//  ┌──────────────────────────────┐
+//  │▓▓▓▓▓▓▓▓ AMARILLO ▓▓▓▓▓▓▓▓▓▓▓▓│  ← (●) Bienvenido / Nery      (🔔)
+//  │▓ Encuentra                  ▓│
+//  │▓ Tu Bus a tu Destino        ▓│
+//  │▓ [🔍 Buscar ruta…    ] [⇄]  ▓│  ← buscador blanco, filtro negro
+//  │╰────────────────────────────╯│
+//  │ [ card bus ] [ card bus ]    │  ← ↗ abre el mapa de su región
+//  └──────────────────────────────┘
 
 @Composable
-fun HomeScreen(onVerMapa: () -> Unit = {}) {
+fun HomeScreen(onVerMapa: (region: String) -> Unit = {}) {
 
     Column(
         Modifier
             .fillMaxSize()
-            .background(Color(0xFFE6E6E6))
-            .systemBarsPadding()
+            .background(C.Fondo)
             .verticalScroll(rememberScrollState())
-            .padding(20.dp)
+            .navigationBarsPadding()
     ) {
-        // ---------- Encabezado ----------
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            //Icono perfil
-            Box(Modifier.size(52.dp).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
-                Icon(imageVector = Lucide.User, contentDescription = null)
-            }
-            //Espacio
-            Spacer(Modifier.width(12.dp))
+        // ---------- Bloque amarillo de arriba ----------
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(bottomStart = 36.dp, bottomEnd = 36.dp))
+                .background(C.Amarillo)
+                .statusBarsPadding()
+                .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp)
+        ) {
+            // Encabezado
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                // Perfil: círculo negro con ícono amarillo
+                Box(Modifier.size(52.dp).background(C.Negro, CircleShape), contentAlignment = Alignment.Center) {
+                    Icon(imageVector = Lucide.User, contentDescription = null, tint = C.Amarillo)
+                }
+                Spacer(Modifier.width(12.dp))
 
-            //Nombres  (DATO DE PRUEBA: reemplaza por el usuario real)
-            Column(Modifier.weight(1f)) {
-                Text("Bienvenido", fontSize = 12.sp, color = Color.Gray, fontFamily = FuenteApp, fontWeight = FontWeight.Normal)
-                Text("Nery de la Cruz", fontSize = 18.sp, fontFamily = FuenteApp, fontWeight = FontWeight.Medium)
-            }
+                // Nombres  (DATO DE PRUEBA: reemplaza por el usuario real)
+                Column(Modifier.weight(1f)) {
+                    Text("Bienvenido", fontSize = 12.sp, color = C.TextoTenueOscuro, fontFamily = FuenteApp, fontWeight = FontWeight.Normal)
+                    Text("Nery de la Cruz", fontSize = 18.sp, color = C.Negro, fontFamily = FuenteApp, fontWeight = FontWeight.SemiBold)
+                }
 
-            //Icono Notificacion
-            Box(Modifier.size(52.dp).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
-                Icon(imageVector = Lucide.Bell, contentDescription = "Notifications")
+                // Notificaciones: círculo blanco
+                Box(Modifier.size(52.dp).background(C.Blanco, CircleShape), contentAlignment = Alignment.Center) {
+                    Icon(imageVector = Lucide.Bell, contentDescription = "Notifications", tint = C.Negro)
+                }
             }
+            Spacer(Modifier.height(24.dp))
+
+            // Título
+            Text("Encuentra", fontSize = 34.sp, color = C.Negro, fontFamily = FuenteApp, fontWeight = FontWeight.Light)
+            Text("Tu Bus a tu Destino", fontSize = 34.sp, color = C.Negro, fontFamily = FuenteApp, fontWeight = FontWeight.Bold, lineHeight = 38.sp)
+            Spacer(Modifier.height(20.dp))
+
+            // Buscador
+            Buscador()
         }
-        Spacer(Modifier.height(24.dp))
 
-        // ---------- Título ----------
-        Text("Encuentra", fontSize = 34.sp, fontFamily = FuenteApp, fontWeight = FontWeight.Light)
-        Text("Tu Bus a tu Destino", fontSize = 34.sp, fontFamily = FuenteApp, fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.height(20.dp))
-
-        // ---------- Buscador ----------
-        Buscador()
-        Spacer(Modifier.height(16.dp))
-
-        // ---------- Chips de categoría ----------
-        ChipsCategorias()
-        Spacer(Modifier.height(16.dp))
-
-        // ---------- Botón Ver mapa (provisional: abre la pantalla del mapa) ----------
-        BotonVerMapa(onClick = onVerMapa)
-        Spacer(Modifier.height(16.dp))
-
-        // ---------- Tarjeta animada (datos de prueba: ver DatosPrueba.kt) ----------
-        // Un solo motor 3D para todas las cards (arranca más rápido y usa menos memoria).
-        val motor3D = rememberEngine()
-        TarjetaBus(buses = busesDePrueba, engine = motor3D)
-        Spacer(Modifier.height(16.dp))
-        TarjetaBus(buses = busesChimaltenango, engine = motor3D)   // ruta Chimaltenango → Ciudad Guatemala
+        Column(Modifier.padding(20.dp)) {
+            // ---------- Tarjeta animada (datos de prueba: ver DatosPrueba.kt) ----------
+            // Un solo motor 3D para todas las cards (arranca más rápido y usa menos memoria).
+            val motor3D = rememberEngine()
+            // Botón ↗ de cada card: abre el mapa con los buses de su región
+            TarjetaBus(buses = busesDePrueba, engine = motor3D, onVerRuta = { onVerMapa("antigua") })
+            Spacer(Modifier.height(16.dp))
+            TarjetaBus(buses = busesChimaltenango, engine = motor3D, onVerRuta = { onVerMapa("chimaltenango") })   // ruta Chimaltenango → Ciudad Guatemala
+        }
     }
 }
 
@@ -115,24 +134,24 @@ private fun Buscador() {
         Row(
             Modifier
                 .weight(1f)
-                .height(52.dp)
-                .background(Color.White, CircleShape)
-                .padding(horizontal = 16.dp),
+                .height(56.dp)
+                .background(C.Blanco, CircleShape)
+                .padding(horizontal = 18.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Lucide.Search, contentDescription = null, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.width(8.dp))
+            Icon(Lucide.Search, contentDescription = null, tint = C.Negro, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(10.dp))
             BasicTextField(
                 value = busqueda,
                 onValueChange = { busqueda = it },
                 singleLine = true,
-                textStyle = TextStyle(fontFamily = FuenteApp, fontSize = 16.sp, color = Color.Black),
-                cursorBrush = SolidColor(Color.Black),
+                textStyle = TextStyle(fontFamily = FuenteApp, fontSize = 16.sp, color = C.Negro),
+                cursorBrush = SolidColor(C.Negro),
                 modifier = Modifier.weight(1f),
                 decorationBox = { campo ->
                     Box(contentAlignment = Alignment.CenterStart) {
                         if (busqueda.isEmpty()) {
-                            Text("Buscar ruta o parada...", color = Color.Gray, fontFamily = FuenteApp, fontSize = 16.sp)
+                            Text("Buscar ruta o parada...", color = C.TextoTenue, fontFamily = FuenteApp, fontSize = 16.sp)
                         }
                         campo()
                     }
@@ -142,73 +161,12 @@ private fun Buscador() {
 
         Spacer(Modifier.width(12.dp))
 
-        // Botón de filtro (LÓGICA: aquí va lo que haga al tocarlo)
+        // Botón de filtro: negro con ícono amarillo (LÓGICA: aquí va lo que haga al tocarlo)
         Box(
-            Modifier.size(52.dp).background(Color.White, CircleShape).clickable { },
+            Modifier.size(56.dp).background(C.Negro, CircleShape).clickable { },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Lucide.ArrowLeftRight, contentDescription = "Filtrar", modifier = Modifier.size(20.dp))
-        }
-    }
-}
-
-@Composable
-private fun BotonVerMapa(onClick: () -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .height(52.dp)
-            .background(Color(0xFF1D1F24), CircleShape)
-            .clickable(onClick = onClick),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(Lucide.Map, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(10.dp))
-        Text("Ver mapa", color = Color.White, fontFamily = FuenteApp, fontWeight = FontWeight.Medium, fontSize = 16.sp)
-    }
-}
-
-@Composable
-private fun ChipsCategorias() {
-    // Solo estado visual: cuál chip está resaltado. (LÓGICA: aquí filtras al tocar.)
-    var seleccionada by remember { mutableIntStateOf(0) }
-
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        items(categoriasDePrueba.size) { i ->
-            val categoria = categoriasDePrueba[i]
-            val activa = i == seleccionada
-
-            Row(
-                Modifier
-                    .height(52.dp)
-                    .background(if (activa) RojoActivo else Color.White, CircleShape)
-                    .clickable { seleccionada = i }
-                    .padding(start = 6.dp, end = 20.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    Modifier
-                        .size(40.dp)
-                        .background(if (activa) Color.White.copy(alpha = 0.25f) else Color(0xFFE6E6E6), CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        categoria.icono,
-                        contentDescription = null,
-                        tint = if (activa) Color.White else Color.Black,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    categoria.nombre,
-                    color = if (activa) Color.White else Color.Black,
-                    fontFamily = FuenteApp,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 16.sp,
-                )
-            }
+            Icon(Lucide.ArrowLeftRight, contentDescription = "Filtrar", tint = C.Amarillo, modifier = Modifier.size(20.dp))
         }
     }
 }

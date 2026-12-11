@@ -32,6 +32,27 @@ val lineaEsmeralda = LineaMapaPrueba("esmeralda", "Esmeralda", Color(0xFF23403F)
 val lineaOrellana = LineaMapaPrueba("azul_antigua", "Orellana", Color(0xFF1D4384))   // carpeta: azul_antigua
 val lineaNorma = LineaMapaPrueba("norma", "Norma", Color(0xFF16702E))               // verde, para no confundirla con Figueroa
 
+// Una región con sus líneas (cada card del inicio abre el mapa de su región).
+data class RegionMapa(
+    val clave: String,
+    val nombre: String,
+    val lineas: List<LineaMapaPrueba>,
+    val centro: LatLng,
+)
+
+val regionAntigua = RegionMapa(
+    "antigua", "Antigua",
+    listOf(lineaDorita, lineaEsmeralda, lineaOrellana, lineaNorma),
+    LatLng(14.5573, -90.7337),
+)
+val regionChimaltenango = RegionMapa(
+    "chimaltenango", "Chimaltenango",
+    listOf(lineaFigueroa, lineaVelozPatzunera, lineaLaEsperanza, lineaSanAntonio),
+    LatLng(14.6600, -90.8180),
+)
+val regionesMapa = listOf(regionAntigua, regionChimaltenango)
+fun regionPorClave(clave: String?) = regionesMapa.firstOrNull { it.clave == clave }
+
 // Un bus en el mapa.
 data class BusEnMapaPrueba(
     val id: String,          // identificador único (el marcador se reutiliza por este id)

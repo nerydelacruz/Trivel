@@ -57,7 +57,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -285,8 +284,7 @@ private fun PaginaBus(
     onElegir: () -> Unit,
 ) {
     val c = bus.colores
-    val (sale, va) = lugares
-    val listo = sale.isNotBlank() && va.isNotBlank()
+    val listo = true // ya no se pide "Sale de / Va a"
     Box(
         Modifier
             .fillMaxSize()
@@ -316,22 +314,8 @@ private fun PaginaBus(
 
             Spacer(Modifier.weight(1f)) // aquí se ve el bus
 
-            // Sale de / Va a: se tocan para buscar el lugar
-            Row(Modifier.fillMaxWidth()) {
-                CampoLugarBus(TextosElegirBus.saleDe, sale, c, Modifier.weight(1f)) { onBuscarLugar(CampoLugar.Sale) }
-                Spacer(Modifier.width(12.dp))
-                CampoLugarBus(TextosElegirBus.vaA, va, c, Modifier.weight(1f)) { onBuscarLugar(CampoLugar.Va) }
-            }
-
-            Spacer(Modifier.height(24.dp))
-
-            // Botones: [<] buscar otro · [Este es mi bus]
+            // Botón: [Este es mi bus]
             Row(verticalAlignment = Alignment.CenterVertically) {
-                BotonCuadrado(
-                    Lucide.ChevronLeft, c.acento, if (c.acento.esClaro()) TextoOscuro else Color.White,
-                    onBuscarOtro, tamano = 60.dp,
-                )
-                Spacer(Modifier.width(14.dp))
                 val alfa by animateFloatAsState(if (listo) 1f else 0.4f, label = "elegir")
                 Box(
                     Modifier
@@ -355,51 +339,6 @@ private fun PaginaBus(
                     }
                 }
             }
-            Spacer(Modifier.height(16.dp))
-            Text(
-                TextosElegirBus.noEsMiBus,
-                color = c.texto,
-                fontFamily = FuenteApp,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 14.sp,
-                textDecoration = TextDecoration.Underline,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onBuscarOtro)
-                    .padding(vertical = 6.dp),
-            )
-        }
-    }
-}
-
-/** Campo "Sale de" / "Va a": muestra el lugar o "Buscar lugar"; al tocarlo abre el buscador. */
-@Composable
-private fun CampoLugarBus(etiqueta: String, valor: String, c: ColoresBus, modifier: Modifier, onClick: () -> Unit) {
-    Column(
-        modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(c.chipsFondo)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 12.dp)
-    ) {
-        Text(etiqueta, color = c.texto.copy(alpha = 0.75f), fontFamily = FuenteApp, fontSize = 13.sp)
-        Spacer(Modifier.height(4.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (valor.isBlank()) {
-                Icon(Lucide.Search, contentDescription = null, tint = c.texto.copy(alpha = 0.6f), modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(6.dp))
-            }
-            Text(
-                valor.ifBlank { TextosElegirBus.buscarLugar },
-                color = if (valor.isBlank()) c.texto.copy(alpha = 0.6f) else c.texto,
-                fontFamily = FuenteApp,
-                fontWeight = if (valor.isBlank()) FontWeight.Medium else FontWeight.Bold,
-                fontSize = if (valor.isBlank()) 15.sp else 17.sp,
-                lineHeight = 21.sp,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
         }
     }
 }
@@ -497,8 +436,6 @@ private fun BotonAmarillo(
     }
 }
 
-/** true si el color es claro (para poner el ícono oscuro encima). */
-private fun Color.esClaro() = (0.299f * red + 0.587f * green + 0.114f * blue) > 0.6f
 
 /** Para buscar sin importar mayúsculas ni tildes ("esperanza" encuentra "La Esperanza"). */
 private fun String.normalizar() =

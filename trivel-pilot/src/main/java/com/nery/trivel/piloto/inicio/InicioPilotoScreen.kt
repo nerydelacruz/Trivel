@@ -1,5 +1,10 @@
 package com.nery.trivel.piloto.inicio
 
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
+import android.provider.Settings
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.runtime.remember
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -39,8 +44,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.composables.icons.lucide.ChevronsRight
 import com.composables.icons.lucide.Lucide
-import com.nery.trivel.core.ui.bienvenida.FondoBienvenida
-import com.nery.trivel.core.ui.bienvenida.TonoBienvenida
 import com.nery.trivel.core.ui.theme.FuenteApp
 
 // =====================================================================
@@ -49,7 +52,7 @@ import com.nery.trivel.core.ui.theme.FuenteApp
 //  │ Trivel  PILOTO        │  ← logo + lema
 //  │ Tu ruta, a la vista.  │
 //  │                       │
-//  │   (bus amarillo)      │  ← FondoBienvenida (video + imagen)
+//  │   (bus amarillo)      │  ← BusBienvenida3D (despierta + bucle)
 //  │                       │
 //  │ [   Comenzar  »»   ]  │
 //  │ ¿Ya tienes cuenta? …  │
@@ -74,6 +77,13 @@ fun InicioPilotoScreen(
 ) {
     // Los textos esperan a que el bus termine de "despertar".
     var mostrarTextos by rememberSaveable { mutableStateOf(false) }
+    // Si el teléfono tiene "Quitar animaciones", se muestra directo el final.
+    val context = LocalContext.current
+    val sinAnimaciones = remember {
+        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    }
+    // Se decide una sola vez: al volver a esta pantalla (textos ya vistos) no se repite el despertar.
+    val saltar = remember { sinAnimaciones || mostrarTextos }
     val alfaLogo by animateFloatAsState(if (mostrarTextos) 1f else 0f, tween(FADE_TEXTOS), label = "logo")
     val alfaBoton by animateFloatAsState(if (mostrarTextos) 1f else 0f, tween(FADE_TEXTOS, RETRASO_ENTRE_BLOQUES), label = "boton")
 
@@ -82,8 +92,12 @@ fun InicioPilotoScreen(
             .fillMaxSize()
             .background(Fondo)
     ) {
-        // FONDO: video del bus que despierta + imagen final (de core/).
-        FondoBienvenida(TonoBienvenida.Oscuro, onTerminado = { mostrarTextos = true })
+        // FONDO: el bus 3D despierta y se queda vivo en bucle (todo en 3D, sin cambio brusco).
+        if (LocalInspectionMode.current) {
+            LaunchedEffect(Unit) { mostrarTextos = true }
+        } else {
+            BusBienvenida3D(saltarEntrada = saltar, onTextos = { mostrarTextos = true })
+        }
 
         // Degradado (arriba y abajo) para que se lean los textos. Valores de ESPECIFICACION.md.
         Box(

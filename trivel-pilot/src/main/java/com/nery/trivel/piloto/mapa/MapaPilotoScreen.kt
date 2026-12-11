@@ -1,5 +1,12 @@
 package com.nery.trivel.piloto.mapa
 
+import com.composables.icons.lucide.ChevronUp
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -77,7 +84,6 @@ import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.MapUiSettings
 import com.google.maps.android.compose.MarkerComposable
 import com.google.maps.android.compose.MarkerState
-import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.nery.trivel.core.ui.theme.FuenteApp
 import com.nery.trivel.core.gps.rememberMiUbicacion
@@ -145,7 +151,6 @@ fun MapaPilotoScreen(
         TarjetaMapa(
             tab = tab,
             onTab = { tab = it },
-            onVerLista = { onVerLista(tab) },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
@@ -256,10 +261,6 @@ private fun MapaOscuro(tab: TabMapa, nombreBus: String, compartiendo: Boolean) {
             mapToolbarEnabled = false,
         ),
     ) {
-        // Ruta del piloto: halo suave + línea amarilla
-        Polyline(points = rutaPrueba, color = Amarillo.copy(alpha = 0.25f), width = 26f)
-        Polyline(points = rutaPrueba, color = Amarillo, width = 10f)
-
         when (tab) {
             TabMapa.Buses -> {
                 val bearing = camara.position.bearing
@@ -374,89 +375,103 @@ private fun MarcadorPersonas(cantidad: Int) {
 //  Tarjeta de abajo con tabs
 // ---------------------------------------------------------------------
 
+/**
+ * Tarjeta de abajo. Por defecto MINIMIZADA (solo los dos tabs).
+ * Se maximiza (aparece la lista) con: la rayita/flecha de arriba, deslizando hacia arriba,
+ * o tocando un tab. Se minimiza con la flecha o deslizando hacia abajo.
+ */
 @Composable
 private fun TarjetaMapa(
     tab: TabMapa,
     onTab: (TabMapa) -> Unit,
-    onVerLista: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var expandida by rememberSaveable { mutableStateOf(false) }
+    val giroFlecha by animateFloatAsState(if (expandida) 180f else 0f, tween(250), label = "flecha")
+    // Deslizar en la parte de arriba (rayita + tabs): arriba = maximizar, abajo = minimizar
+    var arrastre by remember { mutableStateOf(0f) }
+    val deslizar = Modifier.draggable(
+        orientation = Orientation.Vertical,
+        state = rememberDraggableState { d -> arrastre += d },
+        onDragStarted = { arrastre = 0f },
+        onDragStopped = {
+            if (arrastre < -40f) expandida = true
+            if (arrastre > 40f) expandida = false
+        },
+    )
+
     Column(
         modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(28.dp))
             .background(Panel)
-            .padding(20.dp)
+            .border(1.5.dp, Amarillo, RoundedCornerShape(28.dp)) // borde amarillo de la tarjeta
+            .animateContentSize(tween(300))
+            .padding(start = 20.dp, end = 20.dp, bottom = 20.dp)
     ) {
-        // Tabs
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            TabPastilla(Lucide.Bus, TextosMapaPiloto.tabBuses, tab == TabMapa.Buses) { onTab(TabMapa.Buses) }
-            TabPastilla(Lucide.Users, TextosMapaPiloto.tabPersonas, tab == TabMapa.Personas) { onTab(TabMapa.Personas) }
-        }
-        Spacer(Modifier.height(18.dp))
-
-        // Contenido según el tab
-        AnimatedContent(
-            targetState = tab,
-            transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(150)) },
-            label = "tab",
-        ) { t ->
-            val (icono, titulo, detalle) = when (t) {
-                TabMapa.Buses -> Triple(
-                    Lucide.Bus,
-                    TextosMapaPiloto.tituloBuses,
-                    TextosMapaPiloto.detalleBuses(
-                        busesMapaPiloto.size,
-                        "${busesMapaPiloto.minOf { metrosEntre(it.posicion, miPosicionPrueba) }.toInt() / 10 * 10} m",
-                    ),
-                )
-                TabMapa.Personas -> Triple(
-                    Lucide.Users,
-                    TextosMapaPiloto.tituloPersonas,
-                    TextosMapaPiloto.detallePersonas(personasPrueba.sumOf { it.cantidad }, personasPrueba.size),
-                )
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier.size(56.dp).clip(CircleShape).background(Amarillo),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(icono, contentDescription = null, tint = Negro, modifier = Modifier.size(26.dp))
-                }
-                Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(titulo, color = Color.White, fontFamily = FuenteApp, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        detalle, color = TextoTenue, fontFamily = FuenteApp, fontSize = 13.sp,
-                        maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
-        Spacer(Modifier.height(18.dp))
-
-        // Botón principal
+        // Rayita + flecha para maximizar / minimizar
         Box(
-            Modifier
+            deslizar
                 .fillMaxWidth()
-                .height(56.dp)
-                .clip(RoundedCornerShape(50))
-                .background(Amarillo)
-                .clickable(onClick = onVerLista),
+                .clickable { expandida = !expandida }
+                .padding(top = 8.dp, bottom = 8.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text(
-                if (tab == TabMapa.Buses) TextosMapaPiloto.botonBuses else TextosMapaPiloto.botonPersonas,
-                color = Negro, fontFamily = FuenteApp, fontWeight = FontWeight.SemiBold, fontSize = 16.sp,
-            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(
+                    Modifier
+                        .size(width = 40.dp, height = 5.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(Color.White.copy(alpha = 0.25f))
+                )
+                Icon(
+                    Lucide.ChevronUp,
+                    contentDescription = if (expandida) TextosMapaPiloto.minimizar else TextosMapaPiloto.maximizar,
+                    tint = Amarillo,
+                    modifier = Modifier
+                        .size(20.dp)
+                        .graphicsLayer { rotationZ = giroFlecha },
+                )
+            }
+        }
+
+        // Tabs (tocar uno también maximiza)
+        Row(deslizar, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            TabPastilla(Lucide.Bus, TextosMapaPiloto.tabBuses, tab == TabMapa.Buses) {
+                onTab(TabMapa.Buses); expandida = true
+            }
+            TabPastilla(Lucide.Users, TextosMapaPiloto.tabPersonas, tab == TabMapa.Personas, avatares = pasajerosConectadosPrueba) {
+                onTab(TabMapa.Personas); expandida = true
+            }
+        }
+
+        // Contenido según el tab (solo maximizada)
+        if (expandida) {
+            Spacer(Modifier.height(18.dp))
+            AnimatedContent(
+                targetState = tab,
+                transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(150)) },
+                label = "tab",
+            ) { t ->
+                // Las dos listas van aquí mismo, dentro de la tarjeta (sin abrir otra pantalla)
+                when (t) {
+                    TabMapa.Personas -> ListaPersonasEnTarjeta(pasajerosConectadosPrueba)
+                    TabMapa.Buses -> ListaBusesEnTarjeta(busesMapaPiloto)
+                }
+            }
         }
     }
 }
 
 /** Pastilla del tab: amarilla si está elegida (ícono en círculo negro), gris si no. */
 @Composable
-private fun TabPastilla(icono: ImageVector, texto: String, elegido: Boolean, onClick: () -> Unit) {
+private fun TabPastilla(
+    icono: ImageVector,
+    texto: String,
+    elegido: Boolean,
+    avatares: List<PasajeroConectado> = emptyList(), // si hay, van en lugar del ícono (caras + "+N")
+    onClick: () -> Unit,
+) {
     val fondo by animateColorAsState(if (elegido) Amarillo else Gris, tween(250), label = "fondoTab")
     val colorTexto by animateColorAsState(if (elegido) Negro else Color.White, tween(250), label = "textoTab")
     Row(
@@ -464,15 +479,21 @@ private fun TabPastilla(icono: ImageVector, texto: String, elegido: Boolean, onC
             .height(44.dp)
             .clip(RoundedCornerShape(50))
             .background(fondo)
+            // Borde amarillo para que se note que es un botón (más fuerte si no está elegido)
+            .border(1.5.dp, if (elegido) Color.White.copy(alpha = 0.35f) else Amarillo.copy(alpha = 0.7f), RoundedCornerShape(50))
             .clickable(onClick = onClick)
             .padding(start = 5.dp, end = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            Modifier.size(34.dp).clip(CircleShape).background(if (elegido) Negro else Color.Transparent),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(icono, contentDescription = null, tint = if (elegido) Amarillo else Color.White, modifier = Modifier.size(18.dp))
+        if (avatares.isNotEmpty()) {
+            AvataresApilados(avatares, colorBorde = fondo, tamano = 34.dp, textoMas = 12.sp)
+        } else {
+            Box(
+                Modifier.size(34.dp).clip(CircleShape).background(if (elegido) Negro else Color.Transparent),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icono, contentDescription = null, tint = if (elegido) Amarillo else Color.White, modifier = Modifier.size(18.dp))
+            }
         }
         Spacer(Modifier.width(6.dp))
         Text(texto, color = colorTexto, fontFamily = FuenteApp, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)

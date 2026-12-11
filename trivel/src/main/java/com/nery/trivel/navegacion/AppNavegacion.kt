@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.nery.trivel.feature.mapa.ui.MapaScreen
+import com.nery.trivel.feature.mapa.ui.regionPorClave
 import com.nery.trivel.home.HomeScreen
 
 // =====================================================================
@@ -20,13 +21,14 @@ enum class Pantalla { Inicio, Mapa }
 @Composable
 fun AppNavegacion() {
     var pantalla by rememberSaveable { mutableStateOf(Pantalla.Inicio) }
+    var region by rememberSaveable { mutableStateOf<String?>(null) } // "antigua", "chimaltenango"
 
     when (pantalla) {
-        Pantalla.Inicio -> HomeScreen(onVerMapa = { pantalla = Pantalla.Mapa })
+        Pantalla.Inicio -> HomeScreen(onVerMapa = { r -> region = r; pantalla = Pantalla.Mapa })
         Pantalla.Mapa -> {
-            // El botón "atrás" del celular regresa al inicio.
+            // El botón "atrás" del celular (o el ‹ del mapa) regresa al inicio.
             BackHandler { pantalla = Pantalla.Inicio }
-            MapaScreen()
+            MapaScreen(region = regionPorClave(region), onVolver = { pantalla = Pantalla.Inicio })
         }
     }
 }

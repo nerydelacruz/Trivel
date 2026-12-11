@@ -48,13 +48,70 @@ val personasPrueba = listOf(
     PersonasPrueba("p4", 2, "La Merced", "Jocotenango", LatLng(14.5605, -90.7345)),
 )
 
+/** Pasajero conectado cerca de la ruta (lista "Ver personas"). */
+data class PasajeroConectado(
+    val id: String,
+    val nombre: String,
+    val minutos: Int,          // hace cuánto se conectó
+    val vaA: String,
+    val posicion: LatLng,
+) {
+    /** Metros desde el bus del piloto (de prueba: desde miPosicionPrueba). */
+    val metros: Int get() = metrosEntre(posicion, miPosicionPrueba).toInt()
+}
+
+val pasajerosConectadosPrueba = listOf(
+    PasajeroConectado("u1", "Ana López", 2, "Ciudad Guatemala", LatLng(14.5574, -90.7336)),
+    PasajeroConectado("u2", "Carlos Pérez", 5, "Chimaltenango", LatLng(14.5548, -90.7345)),
+    PasajeroConectado("u3", "María Xicará", 1, "Ciudad Guatemala", LatLng(14.5590, -90.7318)),
+    PasajeroConectado("u4", "José Ajú", 12, "Jocotenango", LatLng(14.5605, -90.7345)),
+    PasajeroConectado("u5", "Lucía Morales", 8, "Ciudad Guatemala", LatLng(14.5525, -90.7362)),
+    PasajeroConectado("u6", "Pedro Cux", 20, "Chimaltenango", LatLng(14.5622, -90.7300)),
+    PasajeroConectado("u7", "Rosa Batz", 3, "Ciudad Guatemala", LatLng(14.5560, -90.7375)),
+    PasajeroConectado("u8", "Diego Chávez", 15, "San Lucas", LatLng(14.5665, -90.7268)),
+    PasajeroConectado("u9", "Sofía Ramírez", 6, "Ciudad Guatemala", LatLng(14.5490, -90.7390)),
+    PasajeroConectado("u10", "Juan Tzoc", 32, "Jocotenango", LatLng(14.5640, -90.7290)),
+    PasajeroConectado("u11", "Elena Sicán", 45, "Chimaltenango", LatLng(14.5512, -90.7302)),
+)
+
+object TextosBuses {
+    const val titulo = "Buses cerca"
+    fun subtitulo(n: Int) = "$n en tu ruta"
+    const val enTuRuta = "En tu ruta"
+    /** Tiempo aproximado a 20 km/h (≈ 333 m por minuto). */
+    fun llegaEn(metros: Int): String {
+        val min = (metros / 333f).let { kotlin.math.ceil(it).toInt() }.coerceAtLeast(1)
+        return "A $min min"
+    }
+}
+
+object TextosPersonas {
+    const val titulo = "Personas conectadas"
+    fun subtitulo(n: Int) = "$n cerca de tu ruta"
+    const val cerrar = "Cerrar"
+    const val volverMapa = "Volver al mapa"
+    const val masCerca = "Más cerca"
+    fun vanA(lugar: String) = "Va a $lugar"
+    fun conectado(min: Int) = when {
+        min < 1 -> "Recién conectado"
+        min < 60 -> "Hace $min min"
+        else -> "Hace ${min / 60} h"
+    }
+    fun numeroDistancia(m: Int) = if (m < 1000) "${m / 10 * 10}" else "%.1f".format(m / 1000f)
+    fun unidadDistancia(m: Int) = if (m < 1000) " m" else " km"
+}
+
 object TextosMapaPiloto {
     const val tabBuses = "Buses"
     const val tabPersonas = "Personas"
+    const val maximizar = "Mostrar lista"
+    const val minimizar = "Ocultar lista"
     const val tituloBuses = "Buses cerca"
     fun detalleBuses(n: Int, cercano: String) = "$n buses en tu ruta · el más cercano a $cercano"
     const val tituloPersonas = "Personas esperando"
     fun detallePersonas(personas: Int, paradas: Int) = "$personas personas en $paradas lugares de tu ruta"
+    fun conectadas(n: Int) = "$n conectadas"
+    const val cercaDeTuRuta = "cerca de tu ruta"
     const val botonBuses = "Ver buses"
     const val botonPersonas = "Ver personas"
     fun vanA(lugar: String) = "Van a $lugar"
