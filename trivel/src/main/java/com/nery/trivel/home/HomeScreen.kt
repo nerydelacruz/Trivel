@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import com.nery.trivel.core.ui.theme.ColoresTrivel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -27,8 +28,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -65,7 +68,31 @@ private val C = ColoresTrivel
 //  └──────────────────────────────┘
 
 @Composable
-fun HomeScreen(onVerMapa: (region: String) -> Unit = {}) {
+fun HomeScreen(
+    nombre: String = "Nombre Apellido", // los valores por defecto solo se ven en el Preview
+    correo: String = "correo@ejemplo.com",
+    onVerMapa: (region: String) -> Unit = {},
+    onCerrarSesion: () -> Unit = {},
+) {
+    var verCuenta by remember { mutableStateOf(false) }
+    if (verCuenta) {
+        AlertDialog(
+            onDismissRequest = { verCuenta = false },
+            containerColor = C.Blanco,
+            title = { Text(nombre, fontFamily = FuenteApp, color = C.Negro) },
+            text = { Text(correo, fontFamily = FuenteApp, color = C.TextoTenue) },
+            confirmButton = {
+                TextButton(onClick = { verCuenta = false; onCerrarSesion() }) {
+                    Text("Cerrar sesión", fontFamily = FuenteApp, color = C.Negro, fontWeight = FontWeight.SemiBold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { verCuenta = false }) {
+                    Text("Cancelar", fontFamily = FuenteApp, color = C.TextoTenue)
+                }
+            },
+        )
+    }
 
     Column(
         Modifier
@@ -85,16 +112,16 @@ fun HomeScreen(onVerMapa: (region: String) -> Unit = {}) {
         ) {
             // Encabezado
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                // Perfil: círculo negro con ícono amarillo
-                Box(Modifier.size(52.dp).background(C.Negro, CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(imageVector = Lucide.User, contentDescription = null, tint = C.Amarillo)
+                // Perfil: círculo negro con ícono amarillo. Al tocarlo se ve la cuenta y "Cerrar sesión".
+                Box(Modifier.size(52.dp).clip(CircleShape).background(C.Negro).clickable { verCuenta = true }, contentAlignment = Alignment.Center) {
+                    Icon(imageVector = Lucide.User, contentDescription = "Mi cuenta", tint = C.Amarillo)
                 }
                 Spacer(Modifier.width(12.dp))
 
-                // Nombres  (DATO DE PRUEBA: reemplaza por el usuario real)
+                // Nombre de la cuenta de Google
                 Column(Modifier.weight(1f)) {
                     Text("Bienvenido", fontSize = 12.sp, color = C.TextoTenueOscuro, fontFamily = FuenteApp, fontWeight = FontWeight.Normal)
-                    Text("Nery de la Cruz", fontSize = 18.sp, color = C.Negro, fontFamily = FuenteApp, fontWeight = FontWeight.SemiBold)
+                    Text(nombre, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 18.sp, color = C.Negro, fontFamily = FuenteApp, fontWeight = FontWeight.SemiBold)
                 }
 
                 // Notificaciones: círculo blanco

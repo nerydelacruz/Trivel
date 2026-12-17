@@ -27,6 +27,8 @@ android {
             load(rootProject.file("local.properties").inputStream())
         }
         manifestPlaceholders["MAPS_API_KEY"] = props.getProperty("google_maps") ?: ""
+        // Login con Google: ID de cliente *Web* de Google Cloud (local.properties: google_web_client_id=...)
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${props.getProperty("google_web_client_id")?.trim() ?: ""}\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -55,6 +57,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true // GOOGLE_WEB_CLIENT_ID
     }
 }
 
@@ -63,6 +66,10 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    // Login con Google (Credential Manager)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play)
+    implementation(libs.googleid)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
