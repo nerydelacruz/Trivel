@@ -15,4 +15,5 @@ object TextosInicio {
     const val boton = "Comenzar"
     const val preguntaCuenta = "¿Ya tienes cuenta? "
     const val enlaceCuenta = "Inicia sesión"
+    const val ingresando = "Ingresando con Google..."
 }

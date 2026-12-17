@@ -39,6 +39,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -73,7 +74,9 @@ private const val RETRASO_ENTRE_BLOQUES = 250 // logo → botón
 @Composable
 fun InicioPilotoScreen(
     onComenzar: () -> Unit,
-    onIniciarSesion: () -> Unit,
+    onIniciarSesion: () -> Unit,   // abre la ventana de Google
+    ingresando: Boolean = false,    // mientras Google responde
+    error: String? = null,          // si el ingreso falló
 ) {
     // Los textos esperan a que el bus termine de "despertar".
     var mostrarTextos by rememberSaveable { mutableStateOf(false) }
@@ -131,9 +134,19 @@ fun InicioPilotoScreen(
             Spacer(Modifier.weight(1f)) // aquí se ve el espacio de la imagen
 
             Column(Modifier.graphicsLayer { alpha = alfaBoton }) {
+                if (error != null) {
+                    Text(
+                        error,
+                        color = Color.White,
+                        fontFamily = FuenteApp,
+                        fontSize = 14.sp,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
+                    )
+                }
                 BotonComenzar(onComenzar)
                 Spacer(Modifier.height(20.dp))
-                EnlaceCuenta(onIniciarSesion)
+                EnlaceCuenta(onIniciarSesion, ingresando)
             }
             Spacer(Modifier.height(16.dp))
         }
@@ -184,8 +197,12 @@ private fun BotonComenzar(onClick: () -> Unit) {
 }
 
 @Composable
-private fun EnlaceCuenta(onClick: () -> Unit) {
+private fun EnlaceCuenta(onClick: () -> Unit, ingresando: Boolean) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+        if (ingresando) {
+            Text(TextosInicio.ingresando, color = TextoTenue, fontFamily = FuenteApp, fontSize = 15.sp)
+            return@Row
+        }
         Text(TextosInicio.preguntaCuenta, color = TextoTenue, fontFamily = FuenteApp, fontSize = 15.sp)
         Text(
             TextosInicio.enlaceCuenta,
@@ -202,4 +219,10 @@ private fun EnlaceCuenta(onClick: () -> Unit) {
 @Composable
 private fun VistaPreviaInicioPiloto() {
     InicioPilotoScreen(onComenzar = {}, onIniciarSesion = {})
+}
+
+@Preview(showSystemUi = true, backgroundColor = 0xFF0B0D0E, showBackground = true)
+@Composable
+private fun VistaPreviaInicioPilotoError() {
+    InicioPilotoScreen(onComenzar = {}, onIniciarSesion = {}, error = "No se completó el ingreso.")
 }

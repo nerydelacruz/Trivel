@@ -12,9 +12,9 @@ import androidx.compose.ui.platform.LocalContext
 import com.nery.trivel.feature.mapa.ui.MapaScreen
 import com.nery.trivel.feature.mapa.ui.regionPorClave
 import com.nery.trivel.home.HomeScreen
-import com.nery.trivel.login.LoginGoogle
+import com.nery.trivel.core.login.LoginGoogle
+import com.nery.trivel.core.login.Sesion
 import com.nery.trivel.login.LoginScreen
-import com.nery.trivel.login.Sesion
 import kotlinx.coroutines.launch
 
 // =====================================================================

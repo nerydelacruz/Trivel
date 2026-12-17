@@ -35,6 +35,8 @@ android {
     }
     defaultConfig {
         minSdk = 24
+        // Login con Google (las dos apps): ID de cliente *Web* de Google Cloud (local.properties: google_web_client_id=...)
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${propsLocales.getProperty("google_web_client_id")?.trim() ?: ""}\"")
     }
     buildTypes {
         debug {
@@ -51,7 +53,7 @@ android {
     }
     buildFeatures {
         compose = true
-        buildConfig = true // SERVIDOR_WS
+        buildConfig = true // SERVIDOR_WS, GOOGLE_WEB_CLIENT_ID
     }
 }
 
@@ -72,5 +74,9 @@ dependencies {
     api(libs.okhttp) // WebSocket con el servidor (GPS de pilotos en vivo)
     implementation(libs.media3.exoplayer) // video de la bienvenida
     implementation(libs.media3.ui)
+    // Login con Google (Credential Manager)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play)
+    implementation(libs.googleid)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }

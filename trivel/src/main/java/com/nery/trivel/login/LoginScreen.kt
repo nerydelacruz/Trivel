@@ -31,7 +31,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.nery.trivel.R
+import com.nery.trivel.core.R
+import com.nery.trivel.core.login.LoginGoogle
+import com.nery.trivel.core.login.ResultadoLogin
+import com.nery.trivel.core.login.Usuario
 import com.nery.trivel.core.ui.bienvenida.FondoBienvenida
 import com.nery.trivel.core.ui.bienvenida.TonoBienvenida
 import com.nery.trivel.core.ui.theme.ColoresTrivel

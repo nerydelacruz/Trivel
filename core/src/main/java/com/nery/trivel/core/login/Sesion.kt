@@ -1,4 +1,4 @@
-package com.nery.trivel.login
+package com.nery.trivel.core.login
 
 import android.content.Context
 import androidx.core.content.edit
@@ -7,7 +7,7 @@ import androidx.core.content.edit
 data class Usuario(val nombre: String, val correo: String)
 
 // =====================================================================
-//  SESIÓN: recuerda en el teléfono quién ingresó, para no pedir el
+//  SESIÓN (pasajero y piloto, cada app guarda la suya): recuerda en el teléfono quién ingresó, para no pedir el
 //  login cada vez que se abre la app.
 //  LÓGICA: cuando el backend valide el login, aquí se guarda su token.
 // =====================================================================

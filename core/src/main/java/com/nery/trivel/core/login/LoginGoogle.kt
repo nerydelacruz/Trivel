@@ -1,4 +1,4 @@
-package com.nery.trivel.login
+package com.nery.trivel.core.login
 
 import android.content.Context
 import android.util.Log
@@ -13,7 +13,7 @@ import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
-import com.nery.trivel.BuildConfig
+import com.nery.trivel.core.BuildConfig
 
 sealed interface ResultadoLogin {
     data class Listo(val usuario: Usuario) : ResultadoLogin
@@ -22,7 +22,8 @@ sealed interface ResultadoLogin {
 }
 
 // =====================================================================
-//  LOGIN CON GOOGLE (Credential Manager)
+//  LOGIN CON GOOGLE (Credential Manager) — lo usan las dos apps.
+//  En Google Cloud cada app necesita su cliente Android (paquete + SHA-1).
 //  Abre la ventana de Google, la persona elige su cuenta y Google
 //  devuelve su nombre y correo.
 // =====================================================================
