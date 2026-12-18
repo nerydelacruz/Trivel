@@ -242,3 +242,54 @@ En Android Studio, en el selector junto a ▶ Run: `trivel` (pasajeros) o `trive
     - Mosaico de líneas con foto: la elegida en amarillo. Filtra el mapa y encuadra esos buses.
     - Lista con chips, ordenada por distancia y con "A X min" estimado a 20 km/h. Tocar un bus hace zoom sobre él.
   - `PRUEBA_SI_NO_HAY_PILOTOS = true`: si no hay pilotos conectados en la región, se ven buses de prueba. **Ponerlo en false antes de producción.**
+
+## 10. Login con Google en las dos apps (2026-12-16 / 17)
+
+### Qué se hizo
+- **Pedido:** "solo quiero que el login sea funcional para ingresar con Google". El backend **todavía no valida** la cuenta.
+- **Código compartido** en `core/.../core/login/`, usado por las dos apps:
+  - `Sesion.kt`: recuerda quién ingresó (SharedPreferences "sesion", no se copia a otro teléfono en el respaldo).
+  - `LoginGoogle.kt`: ventana de Google con Credential Manager, sin Firebase.
+  - Logo `ic_google.xml`.
+  - El ID va en `local.properties`: `google_web_client_id=…apps.googleusercontent.com`.
+- **Trivel (pasajeros):**
+  - `trivel/.../login/LoginScreen.kt`: bus de bienvenida + botón blanco "Continuar con Google". Sin sesión no se entra.
+  - El inicio muestra el **nombre real**; al tocar el círculo del perfil se ve el correo y "Cerrar sesión".
+- **Trivel Piloto:**
+  - "¿Ya tienes cuenta? **Inicia sesión**" abre Google → "¿Qué bus manejas?".
+  - Con sesión guardada: Intro → "¿Qué bus manejas?" (se salta el inicio).
+  - El ‹ de "¿Qué bus manejas?" pregunta "¿Cerrar sesión?".
+  - **"Comenzar" (registro) sigue sin pedir Google.** Por decidir si el registro debe pedir la cuenta.
+
+### Google Cloud (mismo proyecto que Maps, número 22077768890)
+| Cliente | Tipo | Para qué |
+|---|---|---|
+| Trivel | Android | `com.nery.trivel` + SHA-1 de pruebas (▶ Run) |
+| Trivel Sha-1 Play Store | Android | `com.nery.trivel` + SHA-1 de Play |
+| Cliente Web | Aplicación web | Su ID va en `local.properties` (sirve para las dos apps) |
+| **Falta:** Trivel Piloto (2) | Android | `com.nery.trivel.piloto` + SHA-1 de pruebas y SHA-1 de Play del piloto |
+
+- SHA-1 de pruebas (Mac): `29:91:0C:26:9A:58:C8:88:6E:97:FA:3B:42:E1:88:CE:AA:A4:65:0B`.
+- SHA-1 de Play: Play Console → *Protected with Play → Play Store protection → Manage Play app signing* → **clave de firma de la app** (no la de subida `EB:43…`). Cada app tiene el suyo.
+- En el cliente Web, los "Orígenes de JavaScript" y las "URI de redireccionamiento" se dejan **vacíos**.
+- `local.properties` es solo de la Mac: **no va en Azure ni en GitHub**. Cuando el backend valide el login, Azure necesitará el mismo ID Web (nunca el secreto).
+
+### Error que pasó
+- "No se completó el ingreso" = Google rechazó la app antes de mostrar las cuentas.
+- Causa: en `local.properties` estaba el ID del cliente **Android**, no el **Web**. Se creó el cliente Web y se corrigió.
+- Si vuelve a pasar: SHA-1 equivocado, cliente en otro proyecto, correo que no está en *Usuarios de prueba* (pantalla de consentimiento en "Prueba"), o falta esperar a que Google active el cliente.
+- **Ver el error exacto:** Android Studio → Logcat → elegir el teléfono → filtro `tag:LoginGoogle`.
+
+### Versiones para Play Store
+- **Trivel 0.0.6 (código 6):** login con el ID Web correcto. La 0.0.4 y la 0.0.5 llevaban el ID Android (no sirven). El código 4 ya estaba usado en Play: un código queda usado desde que se sube el archivo, aunque no se publique.
+- **Trivel Piloto 0.0.4 (código 4):** con "Inicia sesión". No va a funcionar en Play hasta crear el cliente Android del piloto con su SHA-1 de Play (no hace falta reempaquetar).
+- **Acceso a la app** (Play Console): dar un **Gmail de prueba nuevo**, sin verificación en dos pasos (no la cuenta personal), más instrucciones en inglés. Se llena una sola vez; hace falta para prueba cerrada y producción.
+- **Llave de Maps:** se cambió por una nueva (2026-12-16), en `local.properties` → `google_maps` (las dos apps la usan). La vieja **no se borra** hasta que los testers actualicen las dos apps. Si se restringe por app: los dos paquetes con su SHA-1 de pruebas y de Play, y permitir Maps SDK for Android + Places API (New).
+
+### Pendiente
+- Probar el login en un teléfono (las dos apps). Todavía no está confirmado.
+- Crear los clientes Android del piloto.
+- Backend: validar el `idToken` de Google y dar un token propio de Trivel.
+- Decidir si "Comenzar" (registro del piloto) pide Google.
+- Para producción: eliminar cuenta (Play lo exige), política de privacidad y Seguridad de los datos (ahora con nombre y correo).
+- Lint del piloto: 2 errores que ya estaban antes (`remember` que devuelve Unit en `BusBienvenida3D.kt:127` y `BusPose3D.kt:92`).
